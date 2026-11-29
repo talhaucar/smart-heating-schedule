@@ -236,7 +236,8 @@ class ScheduleEngine:
             "temperature": segment.temperature,
         }
         last = self.store.last_applied.get(entity_id)
-        if reason is not Reason.FORCE and last:
+        # A room still waiting for its thermostat always gets the current block.
+        if reason is not Reason.FORCE and last and entity_id not in self.pending:
             if last["key"] == target["key"]:
                 return
             if (
