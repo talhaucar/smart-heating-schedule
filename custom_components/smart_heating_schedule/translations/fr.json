@@ -16,10 +16,12 @@
         "title": "Options de Smart Heating Schedule",
         "data": {
           "presence_entity": "Entité de présence",
+          "presence_on_state": "« Activé » du capteur binaire signifie",
           "admin_only": "Afficher le panneau uniquement aux administrateurs"
         },
         "data_description": {
-          "presence_entity": "Choisit entre les programmes Maison et Absent lorsque le mode de présence est Auto. Une zone compte comme absente quand personne n'y est ; une personne, un suivi d'appareil ou un groupe quand il n'est pas à la maison ; un capteur binaire ou un booléen d'entrée quand il est désactivé.",
+          "presence_entity": "Choisit entre les programmes Maison et Absent lorsque le mode de présence est Auto. Une zone compte comme absente quand personne n'y est ; une personne, un suivi d'appareil ou un groupe quand il n'est pas à la maison ; un capteur binaire ou un booléen d'entrée quand il est désactivé, ou activé si réglé ainsi ci-dessous.",
+          "presence_on_state": "S'applique uniquement à un capteur binaire ou un booléen d'entrée ; ignoré pour les autres entités. Choisissez Absent pour un capteur activé quand personne n'est à la maison, par ex. un interrupteur vacances.",
           "admin_only": "Les utilisateurs non administrateurs peuvent voir les programmes mais jamais les modifier."
         }
       }
@@ -128,6 +130,14 @@
           "name": "Programme Absent",
           "description": "Le programme hebdomadaire utilisé quand personne n'est à la maison."
         }
+      }
+    }
+  },
+  "selector": {
+    "presence_on_state": {
+      "options": {
+        "home": "Maison",
+        "away": "Absent"
       }
     }
   }

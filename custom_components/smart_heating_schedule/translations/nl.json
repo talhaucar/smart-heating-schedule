@@ -16,10 +16,12 @@
         "title": "Opties Smart Heating Schedule",
         "data": {
           "presence_entity": "Aanwezigheidsentiteit",
+          "presence_on_state": "Binaire sensor „aan” betekent",
           "admin_only": "Paneel alleen tonen aan beheerders"
         },
         "data_description": {
-          "presence_entity": "Bepaalt of het thuis- of afwezig-schema geldt wanneer de aanwezigheidsmodus op Automatisch staat. Een zone telt als afwezig als er niemand in is; een persoon, apparaattracker of groep als die niet thuis is; een binaire sensor of input boolean als die uit staat.",
+          "presence_entity": "Bepaalt of het thuis- of afwezig-schema geldt wanneer de aanwezigheidsmodus op Automatisch staat. Een zone telt als afwezig als er niemand in is; een persoon, apparaattracker of groep als die niet thuis is; een binaire sensor of input boolean als die uit staat, of aan als dat hieronder is ingesteld.",
+          "presence_on_state": "Geldt alleen voor een binaire sensor of input boolean en wordt genegeerd voor andere entiteiten. Kies Afwezig voor een sensor die aan staat als er niemand thuis is, bijv. een vakantieschakelaar.",
           "admin_only": "Gebruikers zonder beheerdersrechten kunnen schema's bekijken maar nooit wijzigen."
         }
       }
@@ -128,6 +130,14 @@
           "name": "Afwezig-schema",
           "description": "Het weekschema dat geldt als er niemand thuis is."
         }
+      }
+    }
+  },
+  "selector": {
+    "presence_on_state": {
+      "options": {
+        "home": "Thuis",
+        "away": "Afwezig"
       }
     }
   }

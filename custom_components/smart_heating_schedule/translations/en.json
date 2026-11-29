@@ -16,10 +16,12 @@
         "title": "Smart Heating Schedule options",
         "data": {
           "presence_entity": "Presence entity",
+          "presence_on_state": "Binary sensor “on” means",
           "admin_only": "Only show the panel to administrators"
         },
         "data_description": {
-          "presence_entity": "Decides between the home and away schedules when the presence mode is Auto. A zone counts as away when nobody is in it; a person, device tracker or group when it is not home; a binary sensor or input boolean when it is off.",
+          "presence_entity": "Decides between the home and away schedules when the presence mode is Auto. A zone counts as away when nobody is in it; a person, device tracker or group when it is not home; a binary sensor or input boolean when it is off, or on if set below.",
+          "presence_on_state": "Only applies to a binary sensor or input boolean and is ignored for other entities. Choose Away for a sensor that is on while nobody is home, e.g. a vacation switch.",
           "admin_only": "Non-admin users can view schedules but never change them."
         }
       }
@@ -128,6 +130,14 @@
           "name": "Away schedule",
           "description": "The week schedule used when nobody is home."
         }
+      }
+    }
+  },
+  "selector": {
+    "presence_on_state": {
+      "options": {
+        "home": "Home",
+        "away": "Away"
       }
     }
   }
