@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.climate import HVACMode
 from homeassistant.const import STATE_UNAVAILABLE
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 import pytest
@@ -179,6 +179,46 @@ async def test_presence(
     )
     await hass.async_block_till_done()
     assert set_temperature[-1].data["temperature"] == 20.0
+
+
+async def test_unavailable_until_presence_restores_last_block(
+    hass: HomeAssistant, config_entry: MockConfigEntry, freezer, calls, heat_state
+) -> None:
+    # Nobody home: the away block is applied.
+    hass.states.async_set("zone.home", "0")
+    climate(hass, heat_state)
+    await setup_integration(hass, config_entry)
+    await add_room(hass)
+    set_temperature, _ = calls
+    assert set_temperature[-1].data["temperature"] == 16.0
+
+    # Restart with presence and thermostat unavailable: unknown presence means home.
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    hass.states.async_set("zone.home", STATE_UNAVAILABLE)
+    climate(hass, {}, STATE_UNAVAILABLE)
+    hass.set_state(CoreState.not_running)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    await hass.async_start()
+    await hass.async_block_till_done()
+    engine = config_entry.runtime_data
+    assert engine.room_status(CLIMATE)["pending"]
+
+    # Presence comes back as away, the block that was applied last.
+    hass.states.async_set("zone.home", "0")
+    await hass.async_block_till_done()
+    await move_to(hass, freezer, datetime(2026, 10, 26, 12, 1, tzinfo=TZ))
+    assert engine.profile == "away"
+    assert engine.room_status(CLIMATE)["pending"]
+
+    # The thermostat comes back: the block is sent and the room no longer waits.
+    calls_before = len(set_temperature)
+    climate(hass, {**heat_state, "temperature": 18})
+    await hass.async_block_till_done()
+    assert len(set_temperature) == calls_before + 1
+    assert set_temperature[-1].data["temperature"] == 16.0
+    assert not engine.room_status(CLIMATE)["pending"]
 
 
 async def test_unavailable_then_back(
