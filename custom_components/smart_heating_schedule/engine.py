@@ -34,6 +34,7 @@ import voluptuous as vol
 from .climate_control import async_apply_temperature, follows_temperature
 from .const import (
     CONF_PRESENCE_ENTITY,
+    CONF_PRESENCE_ON_STATE,
     DEFAULT_PRESENCE_ENTITY,
     DOMAIN,
     PRESENCE_AUTO,
@@ -79,6 +80,7 @@ class ScheduleEngine:
         self.entry = entry
         self.store = store
         self.presence_entity: str = entry.options.get(CONF_PRESENCE_ENTITY, DEFAULT_PRESENCE_ENTITY)
+        self.presence_on_state: str = entry.options.get(CONF_PRESENCE_ON_STATE, PROFILE_HOME)
         self.profile: str = PROFILE_HOME
         self.segments: dict[str, Segment] = {}
         self.pending: set[str] = set()
@@ -151,7 +153,10 @@ class ScheduleEngine:
     @property
     def detected_home(self) -> bool | None:
         """Return what the presence entity says, None if unknown."""
-        return is_home(self.hass.states.get(self.presence_entity))
+        return is_home(
+            self.hass.states.get(self.presence_entity),
+            on_means_home=self.presence_on_state != PROFILE_AWAY,
+        )
 
     def _compute_profile(self) -> str:
         if self.store.presence_mode != PRESENCE_AUTO:

@@ -16,10 +16,12 @@
         "title": "Opciones de Smart Heating Schedule",
         "data": {
           "presence_entity": "Entidad de presencia",
+          "presence_on_state": "«Encendido» del sensor binario significa",
           "admin_only": "Mostrar el panel solo a los administradores"
         },
         "data_description": {
-          "presence_entity": "Decide entre los horarios En casa y Fuera cuando el modo de presencia es Auto. Una zona cuenta como fuera cuando no hay nadie en ella; una persona, un rastreador de dispositivo o un grupo cuando no está en casa; un sensor binario o un booleano de entrada cuando está apagado.",
+          "presence_entity": "Decide entre los horarios En casa y Fuera cuando el modo de presencia es Auto. Una zona cuenta como fuera cuando no hay nadie en ella; una persona, un rastreador de dispositivo o un grupo cuando no está en casa; un sensor binario o un booleano de entrada cuando está apagado, o encendido si se configura así abajo.",
+          "presence_on_state": "Solo se aplica a un sensor binario o un booleano de entrada; se ignora para otras entidades. Elige Fuera para un sensor que está encendido cuando no hay nadie en casa, p. ej. un interruptor de vacaciones.",
           "admin_only": "Los usuarios que no son administradores pueden ver los horarios, pero nunca cambiarlos."
         }
       }
@@ -128,6 +130,14 @@
           "name": "Horario Fuera",
           "description": "El horario semanal que se usa cuando no hay nadie en casa."
         }
+      }
+    }
+  },
+  "selector": {
+    "presence_on_state": {
+      "options": {
+        "home": "En casa",
+        "away": "Fuera"
       }
     }
   }

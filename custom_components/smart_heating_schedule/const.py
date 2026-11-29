@@ -21,6 +21,7 @@ STATIC_URL: Final = "/smart_heating_schedule_static"
 
 CONF_PRESENCE_ENTITY: Final = "presence_entity"
 CONF_ADMIN_ONLY: Final = "admin_only"
+CONF_PRESENCE_ON_STATE: Final = "presence_on_state"
 DEFAULT_PRESENCE_ENTITY: Final = "zone.home"
 PRESENCE_DOMAINS: Final = [
     "zone",

@@ -6,11 +6,12 @@ from homeassistant.const import STATE_HOME, STATE_ON, STATE_UNAVAILABLE, STATE_U
 from homeassistant.core import State
 
 
-def is_home(state: State | None) -> bool | None:
+def is_home(state: State | None, on_means_home: bool = True) -> bool | None:
     """Return True when home, False when away, None when presence is unknown.
 
     - ``zone``: the state is the number of people in the zone.
-    - ``binary_sensor`` / ``input_boolean``: ``on`` means someone is home.
+    - ``binary_sensor`` / ``input_boolean``: ``on`` means someone is home,
+      or away when ``on_means_home`` is False.
     - ``person`` / ``device_tracker`` / ``group``: ``home`` (or ``on`` for
       groups of binary entities) means someone is home.
     """
@@ -22,5 +23,5 @@ def is_home(state: State | None) -> bool | None:
         except ValueError:
             return None
     if state.domain in ("binary_sensor", "input_boolean"):
-        return state.state == STATE_ON
+        return (state.state == STATE_ON) == on_means_home
     return state.state in (STATE_HOME, STATE_ON)
