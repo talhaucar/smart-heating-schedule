@@ -7,7 +7,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.components.climate import HVACMode
+from homeassistant.components.climate import ClimateEntityFeature, HVACMode
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
@@ -219,6 +219,30 @@ async def test_unavailable_until_presence_restores_last_block(
     assert len(set_temperature) == calls_before + 1
     assert set_temperature[-1].data["temperature"] == 16.0
     assert not engine.room_status(CLIMATE)["pending"]
+
+
+async def test_reset_preset_option(
+    hass: HomeAssistant, config_entry: MockConfigEntry, calls, heat_state
+) -> None:
+    hass.config_entries.async_update_entry(
+        config_entry, options={**config_entry.options, "reset_preset": True}
+    )
+    presets = async_mock_service(hass, "climate", "set_preset_mode")
+    climate(
+        hass,
+        {
+            **heat_state,
+            "preset_modes": ["none", "comfort"],
+            "preset_mode": "comfort",
+            "supported_features": heat_state["supported_features"]
+            | ClimateEntityFeature.PRESET_MODE,
+        },
+    )
+    await setup_integration(hass, config_entry)
+    await add_room(hass)
+    set_temperature, _ = calls
+    assert presets[0].data == {"entity_id": CLIMATE, "preset_mode": "none"}
+    assert set_temperature[0].data["temperature"] == 20.0
 
 
 async def test_unavailable_then_back(

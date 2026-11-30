@@ -9,11 +9,16 @@ from homeassistant.components.climate import (
     ATTR_HVAC_MODES,
     ATTR_MAX_TEMP,
     ATTR_MIN_TEMP,
+    ATTR_PRESET_MODE,
+    ATTR_PRESET_MODES,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
     ATTR_TARGET_TEMP_STEP,
     DOMAIN as CLIMATE_DOMAIN,
+    PRESET_AWAY,
+    PRESET_NONE,
     SERVICE_SET_HVAC_MODE,
+    SERVICE_SET_PRESET_MODE,
     SERVICE_SET_TEMPERATURE,
     ClimateEntityFeature,
     HVACMode,
@@ -62,13 +67,34 @@ def _heating_mode(state: State) -> HVACMode | None:
     return None
 
 
+def _reset_preset(state: State) -> str | None:
+    """Return the preset to switch to before a scheduled temperature, if any.
+
+    With a "none" preset every other preset is left. Without one, only "away"
+    is left (for the first other preset), e.g. Tado's home/away.
+    """
+    current = state.attributes.get(ATTR_PRESET_MODE)
+    features = ClimateEntityFeature(state.attributes.get(ATTR_SUPPORTED_FEATURES, 0))
+    if current in (None, PRESET_NONE) or ClimateEntityFeature.PRESET_MODE not in features:
+        return None
+    presets = state.attributes.get(ATTR_PRESET_MODES) or []
+    if PRESET_NONE in presets:
+        return PRESET_NONE
+    if current == PRESET_AWAY:
+        return next((preset for preset in presets if preset != PRESET_AWAY), None)
+    return None
+
+
 def _service_calls(
-    state: State, temperature: float | None, unit: str
+    state: State, temperature: float | None, unit: str, reset_preset: bool = False
 ) -> list[tuple[str, dict[str, object]]]:
     """Return the climate service calls that make an entity follow a temperature.
 
     ``None`` means heating off: the entity is switched off, or set to its
     minimum temperature (frost protection) when it cannot be switched off.
+    With ``reset_preset`` an active preset (comfort, eco, ...) is left before
+    a temperature is set, so the thermostat does not keep or later restore
+    the preset's own temperature.
     The list is empty when the entity is already in the wanted state.
     """
     attrs = state.attributes
@@ -89,9 +115,14 @@ def _service_calls(
     features = ClimateEntityFeature(attrs.get(ATTR_SUPPORTED_FEATURES, 0))
     hvac_mode = _heating_mode(state)
     data: dict[str, object] = {ATTR_ENTITY_ID: entity_id}
+    clear_preset: list[tuple[str, dict[str, object]]] = []
+    if reset_preset and (preset := _reset_preset(state)) is not None:
+        clear_preset = [
+            (SERVICE_SET_PRESET_MODE, {ATTR_ENTITY_ID: entity_id, ATTR_PRESET_MODE: preset})
+        ]
 
     if ClimateEntityFeature.TARGET_TEMPERATURE in features:
-        if hvac_mode is None and attrs.get(ATTR_TEMPERATURE) == temperature:
+        if not clear_preset and hvac_mode is None and attrs.get(ATTR_TEMPERATURE) == temperature:
             return []
         data[ATTR_TEMPERATURE] = temperature
     elif ClimateEntityFeature.TARGET_TEMPERATURE_RANGE in features:
@@ -99,7 +130,8 @@ def _service_calls(
         if high is None or high < temperature + step:
             high = min(max_temp, temperature + max(step, 1.0))
         if (
-            hvac_mode is None
+            not clear_preset
+            and hvac_mode is None
             and attrs.get(ATTR_TARGET_TEMP_LOW) == temperature
             and attrs.get(ATTR_TARGET_TEMP_HIGH) == high
         ):
@@ -108,18 +140,23 @@ def _service_calls(
         data[ATTR_TARGET_TEMP_HIGH] = high
     elif hvac_mode is None:
         # No setpoint support and already heating: nothing we can change.
-        return []
+        return clear_preset
     else:
-        return [(SERVICE_SET_HVAC_MODE, {ATTR_ENTITY_ID: entity_id, ATTR_HVAC_MODE: hvac_mode})]
+        return [
+            *clear_preset,
+            (SERVICE_SET_HVAC_MODE, {ATTR_ENTITY_ID: entity_id, ATTR_HVAC_MODE: hvac_mode}),
+        ]
 
     if hvac_mode is not None:
         data[ATTR_HVAC_MODE] = hvac_mode
-    return [(SERVICE_SET_TEMPERATURE, data)]
+    return [*clear_preset, (SERVICE_SET_TEMPERATURE, data)]
 
 
-def follows_temperature(state: State, temperature: float | None, unit: str) -> bool:
+def follows_temperature(
+    state: State, temperature: float | None, unit: str, reset_preset: bool = False
+) -> bool:
     """Return whether a climate entity is already in the state a temperature asks for."""
-    return not _service_calls(state, temperature, unit)
+    return not _service_calls(state, temperature, unit, reset_preset)
 
 
 async def async_apply_temperature(
@@ -128,13 +165,14 @@ async def async_apply_temperature(
     temperature: float | None,
     unit: str,
     context: Context | None = None,
+    reset_preset: bool = False,
 ) -> bool:
     """Make a climate entity follow a scheduled temperature.
 
     Returns whether a service call was made; nothing is sent when the entity
     is already in the wanted state.
     """
-    calls = _service_calls(state, temperature, unit)
+    calls = _service_calls(state, temperature, unit, reset_preset)
     for service, data in calls:
         _LOGGER.debug("Setting %s to %s", state.entity_id, data)
         await hass.services.async_call(

@@ -19,6 +19,7 @@ from custom_components.smart_heating_schedule.const import (
     CONF_ADMIN_ONLY,
     CONF_PRESENCE_ENTITY,
     CONF_PRESENCE_ON_STATE,
+    CONF_RESET_PRESET,
     DOMAIN,
 )
 from custom_components.smart_heating_schedule.diagnostics import (
@@ -173,6 +174,7 @@ async def test_config_and_options_flow(hass: HomeAssistant) -> None:
     assert entry.options == {
         CONF_PRESENCE_ENTITY: "zone.home",
         CONF_PRESENCE_ON_STATE: "home",
+        CONF_RESET_PRESET: False,
         CONF_ADMIN_ONLY: False,
     }
     await hass.async_block_till_done()
@@ -190,6 +192,7 @@ async def test_config_and_options_flow(hass: HomeAssistant) -> None:
         {
             CONF_PRESENCE_ENTITY: "binary_sensor.anyone_home",
             CONF_PRESENCE_ON_STATE: "home",
+            CONF_RESET_PRESET: True,
             CONF_ADMIN_ONLY: True,
         },
     )
@@ -197,6 +200,7 @@ async def test_config_and_options_flow(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     engine = entry.runtime_data
     assert engine.presence_entity == "binary_sensor.anyone_home"
+    assert engine.reset_preset
     assert engine.profile == "away"
 
     # "On" can also mean away, e.g. for a vacation sensor.
@@ -206,6 +210,7 @@ async def test_config_and_options_flow(hass: HomeAssistant) -> None:
         {
             CONF_PRESENCE_ENTITY: "binary_sensor.anyone_home",
             CONF_PRESENCE_ON_STATE: "away",
+            CONF_RESET_PRESET: True,
             CONF_ADMIN_ONLY: True,
         },
     )

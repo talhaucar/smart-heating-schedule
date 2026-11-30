@@ -17,11 +17,13 @@
         "data": {
           "presence_entity": "Entidad de presencia",
           "presence_on_state": "«Encendido» del sensor binario significa",
+          "reset_preset": "Salir de los presets del termostato",
           "admin_only": "Mostrar el panel solo a los administradores"
         },
         "data_description": {
           "presence_entity": "Decide entre los horarios En casa y Fuera cuando el modo de presencia es Auto. Una zona cuenta como fuera cuando no hay nadie en ella; una persona, un rastreador de dispositivo o un grupo cuando no está en casa; un sensor binario o un booleano de entrada cuando está apagado, o encendido si se configura así abajo.",
           "presence_on_state": "Solo se aplica a un sensor binario o un booleano de entrada; se ignora para otras entidades. Elige Fuera para un sensor que está encendido cuando no hay nadie en casa, p. ej. un interruptor de vacaciones.",
+          "reset_preset": "Antes de fijar una temperatura programada, un preset activo (p. ej. confort, eco) se cambia a ninguno, para que el termostato no mantenga ni restaure después la temperatura del preset. En termostatos sin el preset «ninguno» solo se sale de ausente.",
           "admin_only": "Los usuarios que no son administradores pueden ver los horarios, pero nunca cambiarlos."
         }
       }

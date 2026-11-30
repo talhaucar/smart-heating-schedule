@@ -17,11 +17,13 @@
         "data": {
           "presence_entity": "Anwesenheits-Entität",
           "presence_on_state": "Binärsensor „Ein“ bedeutet",
+          "reset_preset": "Thermostat-Presets verlassen",
           "admin_only": "Panel nur Administratoren anzeigen"
         },
         "data_description": {
           "presence_entity": "Entscheidet zwischen dem Zuhause- und dem Abwesend-Zeitplan, wenn der Anwesenheitsmodus Automatisch ist. Eine Zone gilt als abwesend, wenn niemand in ihr ist; eine Person, ein Device-Tracker oder eine Gruppe, wenn sie nicht zu Hause ist; ein Binärsensor oder Input-Boolean, wenn er aus ist, bzw. an, wenn unten so eingestellt.",
           "presence_on_state": "Gilt nur für einen Binärsensor oder Input-Boolean, bei anderen Entitäten wird die Einstellung ignoriert. Abwesend wählen, wenn der Sensor eingeschaltet ist, während niemand zu Hause ist, z. B. ein Urlaubsschalter.",
+          "reset_preset": "Vor dem Setzen einer geplanten Temperatur wird ein aktives Preset (z. B. Komfort, Eco) auf „Kein“ gestellt, damit das Thermostat nicht die Preset-Temperatur behält oder später wiederherstellt. Bei Thermostaten ohne Preset „Kein“ wird nur „Abwesend“ verlassen.",
           "admin_only": "Benutzer ohne Administratorrechte können Zeitpläne ansehen, aber nie ändern."
         }
       }

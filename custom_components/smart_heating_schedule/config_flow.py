@@ -25,6 +25,7 @@ from .const import (
     CONF_ADMIN_ONLY,
     CONF_PRESENCE_ENTITY,
     CONF_PRESENCE_ON_STATE,
+    CONF_RESET_PRESET,
     DEFAULT_PRESENCE_ENTITY,
     DOMAIN,
     PRESENCE_DOMAINS,
@@ -45,6 +46,7 @@ OPTIONS_SCHEMA = vol.Schema(
                 translation_key=CONF_PRESENCE_ON_STATE,
             )
         ),
+        vol.Required(CONF_RESET_PRESET): BooleanSelector(),
         vol.Required(CONF_ADMIN_ONLY): BooleanSelector(),
     }
 )
@@ -52,6 +54,7 @@ OPTIONS_SCHEMA = vol.Schema(
 DEFAULT_OPTIONS = {
     CONF_PRESENCE_ENTITY: DEFAULT_PRESENCE_ENTITY,
     CONF_PRESENCE_ON_STATE: PROFILE_HOME,
+    CONF_RESET_PRESET: False,
     CONF_ADMIN_ONLY: False,
 }
 

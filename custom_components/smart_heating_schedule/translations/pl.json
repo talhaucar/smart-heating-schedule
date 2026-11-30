@@ -17,11 +17,13 @@
         "data": {
           "presence_entity": "Encja obecności",
           "presence_on_state": "Stan „włączony” czujnika binarnego oznacza",
+          "reset_preset": "Wyłączaj presety termostatu",
           "admin_only": "Pokazuj panel tylko administratorom"
         },
         "data_description": {
           "presence_entity": "Wybiera między harmonogramem W domu i Poza domem, gdy tryb obecności to Auto. Strefa liczy się jako poza domem, gdy nikogo w niej nie ma; osoba, tracker urządzenia lub grupa, gdy nie jest w domu; czujnik binarny lub przełącznik pomocniczy, gdy jest wyłączony, lub włączony, jeśli tak ustawiono poniżej.",
           "presence_on_state": "Dotyczy tylko czujnika binarnego lub przełącznika pomocniczego; dla innych encji jest ignorowane. Wybierz Poza domem dla czujnika, który jest włączony, gdy nikogo nie ma w domu, np. przełącznika urlopowego.",
+          "reset_preset": "Przed ustawieniem zaplanowanej temperatury aktywny preset (np. komfort, eko) jest zmieniany na brak, aby termostat nie zachował ani później nie przywrócił temperatury presetu. W termostatach bez presetu „brak” wyłączany jest tylko tryb poza domem.",
           "admin_only": "Użytkownicy bez uprawnień administratora mogą przeglądać harmonogramy, ale nigdy ich nie zmieniają."
         }
       }
