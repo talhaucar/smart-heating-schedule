@@ -15,6 +15,7 @@ from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
+    async_capture_events,
     async_fire_time_changed,
     async_mock_service,
 )
@@ -219,6 +220,37 @@ async def test_unavailable_until_presence_restores_last_block(
     assert len(set_temperature) == calls_before + 1
     assert set_temperature[-1].data["temperature"] == 16.0
     assert not engine.room_status(CLIMATE)["pending"]
+
+
+async def test_block_started_event(
+    hass: HomeAssistant, config_entry: MockConfigEntry, freezer, calls, heat_state
+) -> None:
+    events = async_capture_events(hass, "smart_heating_schedule_block_started")
+    climate(hass, heat_state)
+    await setup_integration(hass, config_entry)
+    await add_room(hass)
+    assert not events  # adding a room is not a block change
+
+    await move_to(hass, freezer, datetime(2026, 10, 26, 22, 0, 1, tzinfo=TZ))
+    assert len(events) == 1
+    assert events[0].data == {
+        "entity_id": CLIMATE,
+        "reason": "transition",
+        "profile": "home",
+        "temperature": 18.0,
+        "heating_off": False,
+        "block_start": "2026-10-26T22:00:00+01:00",
+        "block_end": "2026-10-27T07:00:00+01:00",
+        "next_temperature": 20.0,
+    }
+
+    hass.states.async_set("zone.home", "0")
+    await hass.async_block_till_done()
+    await move_to(hass, freezer, datetime(2026, 10, 26, 22, 1, tzinfo=TZ))
+    assert len(events) == 2
+    assert events[1].data["reason"] == "presence"
+    assert events[1].data["profile"] == "away"
+    assert events[1].data["temperature"] == 16.0
 
 
 async def test_reset_preset_option(

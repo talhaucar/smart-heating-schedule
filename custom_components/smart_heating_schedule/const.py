@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "smart_heating_schedule"
+EVENT_BLOCK_STARTED: Final = f"{DOMAIN}_block_started"
 TITLE: Final = "Smart Heating Schedule"
 
 STORAGE_KEY: Final = DOMAIN
