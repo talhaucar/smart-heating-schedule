@@ -156,6 +156,32 @@ data:
 
 All seven days (`mon` to `sun`) are required. Each day is a list of blocks. The first block starts at `00:00`, each block runs until the next one starts (the last one until midnight), starts fall on a 15-minute grid, and `temperature: null` means Off. Temperatures are in your Home Assistant unit system.
 
+## Events
+
+Each time a room switches to another block, the event `smart_heating_schedule_block_started` is fired once the new block was applied (or queued, if the thermostat is unavailable):
+
+| Field | Description |
+| --- | --- |
+| `entity_id` | The scheduled thermostat |
+| `reason` | `transition` (a block boundary was reached) or `presence` (Home/Away switched) |
+| `profile` | `home` or `away` |
+| `temperature` | The new block's temperature, `null` for Off |
+| `heating_off` | `true` for an Off block |
+| `block_start`, `block_end` | Start and end of the block (ISO time, `null` when it never ends) |
+| `next_temperature` | The temperature of the following block |
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: smart_heating_schedule_block_started
+    event_data:
+      entity_id: climate.bedroom
+actions:
+  - action: notify.notify
+    data:
+      message: "Bedroom: {{ trigger.event.data.temperature }}° until {{ trigger.event.data.block_end }}"
+```
+
 ## Storage
 
 Schedules are stored in `.storage/smart_heating_schedule`, so Home Assistant backups include them. If you change the unit system between °C and °F, stored schedules are converted.

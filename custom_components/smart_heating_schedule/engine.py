@@ -37,6 +37,7 @@ from .const import (
     CONF_RESET_PRESET,
     DEFAULT_PRESENCE_ENTITY,
     DOMAIN,
+    EVENT_BLOCK_STARTED,
     PRESENCE_AUTO,
     PRESENCE_DEBOUNCE,
     PROFILE_AWAY,
@@ -203,8 +204,28 @@ class ScheduleEngine:
             segment = self._update_segment(entity_id, dt_util.now())
             if segment is not None and self._started:
                 await self._async_apply(room, segment, reason)
+                if reason in (Reason.TRANSITION, Reason.PRESENCE):
+                    self._fire_block_started(entity_id, reason)
             self._update_overridden(entity_id)
             self._notify()
+
+    @callback
+    def _fire_block_started(self, entity_id: str, reason: Reason) -> None:
+        """Tell automations that a room switched to another block."""
+        status = self.room_status(entity_id)
+        self.hass.bus.async_fire(
+            EVENT_BLOCK_STARTED,
+            {
+                "entity_id": entity_id,
+                "reason": str(reason),
+                "profile": status["profile"],
+                "temperature": status["temperature"],
+                "heating_off": status["temperature"] is None,
+                "block_start": status["start"],
+                "block_end": status["end"],
+                "next_temperature": status["next_temperature"],
+            },
+        )
 
     def _update_segment(self, entity_id: str, now: datetime) -> Segment | None:
         """Recalculate the current segment and (re)schedule the next transition."""
