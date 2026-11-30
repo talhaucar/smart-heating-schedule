@@ -21,7 +21,7 @@ import { firstWeekday, uses12h, weekdayName, zonedTime } from "../format";
 import { canTurnOff, entityName, navigate, safeCustomElement, showToast } from "../ha";
 import type { Localize } from "../localize";
 import { allDaysEqual, orderedDays, WEEKDAYS, withAllDays, withDay } from "../schedule";
-import { roomStatusText } from "../status";
+import { manualChangeText, roomStatusText } from "../status";
 import { renderSwitch, sharedStyles, toolbarStyles } from "../styles";
 import { limitsFor } from "../temperature";
 import type { Block, HomeAssistant, PanelState, Profile, Room, WeekSchedule } from "../types";
@@ -192,6 +192,13 @@ export class RoomView extends LitElement {
                 .hass=${this.hass}
                 .entityId=${this.room.entity_id}
                 .localize=${this.localize}
+                .detail=${manualChangeText(this.room, stateObj, this.localize, {
+                  unit,
+                  step: limits.step,
+                  h12,
+                  language,
+                  timeZone: this.hass.config.time_zone,
+                })}
               ></shs-resume-row>`
             : nothing}
         </ha-card>
@@ -372,9 +379,7 @@ export class RoomView extends LitElement {
         justify-content: space-between;
       }
       .summary shs-resume-row {
-        border-top: 1px solid var(--divider-color);
         margin-top: 12px;
-        padding-top: 4px;
       }
       .summary-title {
         font-size: 16px;

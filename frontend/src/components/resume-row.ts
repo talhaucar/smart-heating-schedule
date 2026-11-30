@@ -1,4 +1,4 @@
-import { mdiCalendarSync } from "@mdi/js";
+import { mdiCalendarSync, mdiHandBackRightOutline } from "@mdi/js";
 import { css, html, LitElement } from "lit";
 import { property, state } from "lit/decorators.js";
 
@@ -8,12 +8,17 @@ import type { Localize } from "../localize";
 import { sharedStyles } from "../styles";
 import type { HomeAssistant } from "../types";
 
-/** Shown when a thermostat was changed by hand: sets it back to the schedule. */
+/**
+ * Shown when a thermostat was changed by hand: an orange banner that says
+ * what changed and sets the thermostat back to the schedule.
+ */
 @safeCustomElement("shs-resume-row")
 export class ResumeRow extends LitElement {
   @property({ attribute: false }) hass!: HomeAssistant;
   @property() entityId = "";
   @property({ attribute: false }) localize!: Localize;
+  /** What changed and when the schedule takes over again. */
+  @property() detail = "";
 
   @state() private _busy = false;
 
@@ -30,7 +35,14 @@ export class ResumeRow extends LitElement {
 
   protected render() {
     return html`
-      <span class="secondary">${this.localize("room.overridden")}</span>
+      <div class="text" role="status">
+        <strong
+          ><ha-svg-icon .path=${mdiHandBackRightOutline}></ha-svg-icon>${this.localize(
+            "room.overridden",
+          )}</strong
+        >
+        ${this.detail ? html`<span class="detail">${this.detail}</span>` : ""}
+      </div>
       <button class="text-button" ?disabled=${this._busy} @click=${this._resume}>
         <ha-svg-icon .path=${mdiCalendarSync}></ha-svg-icon>${this.localize("room.resume")}
       </button>
@@ -41,14 +53,33 @@ export class ResumeRow extends LitElement {
     sharedStyles,
     css`
       :host {
+        --shs-manual: var(--warning-color, #ff9800);
         align-items: center;
+        background: color-mix(in srgb, var(--shs-manual) 14%, transparent);
+        border-inline-start: 4px solid var(--shs-manual);
+        border-radius: 8px;
         display: flex;
         flex-wrap: wrap;
         gap: 4px 8px;
         justify-content: space-between;
+        padding: 8px 12px;
       }
-      .secondary {
+      .text {
+        display: flex;
+        flex: 1 1 200px;
+        flex-direction: column;
+        gap: 2px;
+      }
+      strong {
+        align-items: center;
+        color: color-mix(in srgb, var(--shs-manual) 70%, var(--primary-text-color));
+        display: inline-flex;
         font-size: 14px;
+        gap: 6px;
+      }
+      .detail {
+        font-size: 13px;
+        line-height: 1.35;
       }
       .text-button {
         align-items: center;

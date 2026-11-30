@@ -49,7 +49,7 @@ Changes are saved immediately, like in the Tado app.
 ### How the schedule is applied
 
 - A thermostat only gets a command **when the wanted temperature changes**: at a block boundary, when Home/Away switches, or when you edit the current block. Back-to-back blocks with the same temperature (including across midnight) don't trigger anything. This keeps the number of commands low, which matters for cloud APIs with rate limits (such as Tado's).
-- **A manual change on the thermostat holds until the next block**, the same as Tado's "until next time block". The panel then shows **Restore schedule** on that thermostat to go back to the schedule right away; in automations, use the action `smart_heating_schedule.resume_schedule`. The scheduled temperature sensor has an `overridden` attribute that is true while a manual change is active.
+- **A manual change on the thermostat holds until the next block**, the same as Tado's "until next time block". The panel then marks that thermostat in orange, shows its own setpoint next to the scheduled one and when the schedule takes over again, and offers **Restore schedule** to go back to the schedule right away; in automations, use the action `smart_heating_schedule.resume_schedule`. The scheduled temperature sensor has an `overridden` attribute that is true while a manual change is active.
 - After a restart, a block is only applied again if it isn't the block that was last applied, so restarts don't undo manual changes.
 - If a thermostat is unavailable, the block is applied as soon as it comes back. If a command fails, it is retried after 5 minutes and the error is shown in the panel.
 

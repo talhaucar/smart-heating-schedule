@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+
+import { localizer } from "../src/localize";
+import { manualChangeText } from "../src/status";
+import type { HassEntity, Room, WeekSchedule } from "../src/types";
+
+const week = { days: {} } as unknown as WeekSchedule;
+const options = { unit: "°C", step: 0.5, h12: false, language: "en", timeZone: "Europe/Berlin" };
+const localize = localizer("en");
+
+const room = (temperature: number | null, end: string | null): Room => ({
+  entity_id: "climate.bedroom",
+  enabled: true,
+  home: week,
+  away: week,
+  status: {
+    profile: "home",
+    temperature,
+    start: null,
+    end,
+    next_temperature: null,
+    pending: false,
+    overridden: true,
+    last_error: null,
+  },
+});
+
+const thermostat = (state: string, attributes: Record<string, any>) =>
+  ({ entity_id: "climate.bedroom", state, attributes }) as HassEntity;
+
+describe("manual change text", () => {
+  it("shows the thermostat and schedule temperature and when the schedule takes over", () => {
+    expect(
+      manualChangeText(
+        room(20, "2026-10-26T21:00:00Z"),
+        thermostat("heat", { temperature: 23 }),
+        localize,
+        options,
+      ),
+    ).toBe("Thermostat: 23.0°, schedule: 20.0°. The schedule takes over again at 22:00.");
+  });
+
+  it("names Off on either side", () => {
+    expect(
+      manualChangeText(room(null, null), thermostat("heat", { temperature: 21 }), localize, options),
+    ).toBe("Thermostat: 21.0°, schedule: Off. It holds until the schedule changes.");
+    expect(
+      manualChangeText(room(20, null), thermostat("off", { temperature: 21 }), localize, options),
+    ).toBe("Thermostat: Off, schedule: 20.0°. It holds until the schedule changes.");
+  });
+
+  it("uses the low setpoint of a range thermostat and skips unknown setpoints", () => {
+    expect(
+      manualChangeText(room(20, null), thermostat("heat_cool", { target_temp_low: 19 }), localize, options),
+    ).toBe("Thermostat: 19.0°, schedule: 20.0°. It holds until the schedule changes.");
+    expect(manualChangeText(room(20, null), undefined, localize, options)).toBe(
+      "It holds until the schedule changes.",
+    );
+  });
+});
