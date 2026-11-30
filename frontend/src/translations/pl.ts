@@ -46,6 +46,9 @@ export const pl: Strings = {
     remove_text: "Przestać planować dla {name} i usunąć harmonogramy W domu i Poza domem?",
     off: "Wyłączone",
     overridden: "Zmienione ręcznie",
+    overridden_actual: "Termostat: {actual}, harmonogram: {scheduled}.",
+    overridden_until: "Harmonogram przejmie sterowanie o {time}.",
+    overridden_hold: "Obowiązuje do zmiany w harmonogramie.",
     resume: "Wznów harmonogram",
   },
   block: {

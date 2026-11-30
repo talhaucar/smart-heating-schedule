@@ -47,6 +47,9 @@ export const pt: Strings = {
     remove_text: "Parar de programar {name} e excluir as programações Em casa e Fora?",
     off: "Desligado",
     overridden: "Alterado manualmente",
+    overridden_actual: "Termostato: {actual}, programação: {scheduled}.",
+    overridden_until: "A programação volta a valer às {time}.",
+    overridden_hold: "Mantém-se até a programação mudar.",
     resume: "Retomar programação",
   },
   block: {

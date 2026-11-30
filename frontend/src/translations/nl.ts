@@ -46,6 +46,9 @@ export const nl: Strings = {
     remove_text: "Stoppen met plannen voor {name} en het thuis- en afwezig-schema verwijderen?",
     off: "Uit",
     overridden: "Handmatig aangepast",
+    overridden_actual: "Thermostaat: {actual}, schema: {scheduled}.",
+    overridden_until: "Om {time} neemt het schema het weer over.",
+    overridden_hold: "Blijft staan tot het schema verandert.",
     resume: "Schema hervatten",
   },
   block: {

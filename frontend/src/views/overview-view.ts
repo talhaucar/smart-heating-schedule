@@ -11,7 +11,7 @@ import { uses12h, zonedTime } from "../format";
 import { areaName, entityName, fireEvent, navigate, safeCustomElement, showToast } from "../ha";
 import type { Localize } from "../localize";
 import { blocksForWeekday } from "../schedule";
-import { roomStatusText } from "../status";
+import { manualChangeText, roomStatusText } from "../status";
 import { renderSwitch, sharedStyles, toolbarStyles } from "../styles";
 import { formatTemperature, limitsFor } from "../temperature";
 import type { HomeAssistant, PanelState, PresenceMode, Room } from "../types";
@@ -178,6 +178,13 @@ export class OverviewView extends LitElement {
             .hass=${this.hass}
             .entityId=${room.entity_id}
             .localize=${this.localize}
+            .detail=${manualChangeText(room, stateObj, this.localize, {
+              unit,
+              step: limits.step,
+              h12,
+              language,
+              timeZone: this.hass.config.time_zone,
+            })}
           ></shs-resume-row>`
         : nothing}
     </ha-card>`;
@@ -286,9 +293,7 @@ export class OverviewView extends LitElement {
         font-size: 14px;
       }
       shs-resume-row {
-        border-top: 1px solid var(--divider-color);
         margin-top: 12px;
-        padding-top: 4px;
       }
       .empty {
         align-items: center;

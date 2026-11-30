@@ -1,7 +1,7 @@
 import { formatIsoTime } from "./format";
 import type { Localize } from "./localize";
 import { formatTemperature } from "./temperature";
-import type { Room } from "./types";
+import type { HassEntity, Room } from "./types";
 
 export interface StatusText {
   text: string;
@@ -31,4 +31,41 @@ export const roomStatusText = (
   return temperature === null
     ? { text: localize("status.off_until", { time }), error: false }
     : { text: localize("status.until", { temperature, time }), error: false };
+};
+
+/**
+ * What a manual change did, e.g. "Thermostat: 23.0°, schedule: 20.0°. The
+ * schedule takes over again at 22:00."
+ */
+export const manualChangeText = (
+  room: Room,
+  stateObj: HassEntity | undefined,
+  localize: Localize,
+  options: { unit: string; step: number; h12: boolean; language: string; timeZone?: string },
+): string => {
+  const { status } = room;
+  const format = (value: number | null) =>
+    value === null
+      ? localize("room.off")
+      : formatTemperature(value, options.unit, options.step, false, options.language);
+  const parts: string[] = [];
+  const attrs = stateObj?.attributes ?? {};
+  const target = attrs.temperature ?? attrs.target_temp_low;
+  const actual = stateObj?.state === "off" ? null : typeof target === "number" ? target : undefined;
+  if (actual !== undefined) {
+    parts.push(
+      localize("room.overridden_actual", {
+        actual: format(actual),
+        scheduled: format(status.temperature),
+      }),
+    );
+  }
+  parts.push(
+    status.end
+      ? localize("room.overridden_until", {
+          time: formatIsoTime(status.end, options.h12, options.timeZone),
+        })
+      : localize("room.overridden_hold"),
+  );
+  return parts.join(" ");
 };

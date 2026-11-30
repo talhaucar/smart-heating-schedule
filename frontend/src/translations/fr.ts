@@ -46,6 +46,9 @@ export const fr: Strings = {
     remove_text: "Arrêter la programmation de {name} et supprimer ses programmes Maison et Absent ?",
     off: "Éteint",
     overridden: "Modifié manuellement",
+    overridden_actual: "Thermostat : {actual}, programme : {scheduled}.",
+    overridden_until: "Le programme reprend à {time}.",
+    overridden_hold: "Reste actif jusqu'au prochain changement du programme.",
     resume: "Reprendre le programme",
   },
   block: {

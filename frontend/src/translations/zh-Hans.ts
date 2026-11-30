@@ -45,6 +45,9 @@ export const zhHans: Strings = {
     remove_text: "停止为 {name} 安排日程，并删除其在家和离家日程？",
     off: "关闭",
     overridden: "已手动更改",
+    overridden_actual: "恒温器：{actual}，日程：{scheduled}。",
+    overridden_until: "{time} 起恢复按日程运行。",
+    overridden_hold: "保持到日程变化为止。",
     resume: "恢复日程",
   },
   block: {

@@ -46,6 +46,9 @@ export const es: Strings = {
     remove_text: "¿Dejar de programar {name} y eliminar sus horarios En casa y Fuera?",
     off: "Apagado",
     overridden: "Cambiado manualmente",
+    overridden_actual: "Termostato: {actual}, horario: {scheduled}.",
+    overridden_until: "El horario vuelve a aplicarse a las {time}.",
+    overridden_hold: "Se mantiene hasta que cambie el horario.",
     resume: "Reanudar horario",
   },
   block: {
