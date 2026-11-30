@@ -10,6 +10,7 @@ from pytest_homeassistant_custom_component.common import async_mock_service
 
 from custom_components.smart_heating_schedule.climate_control import (
     async_apply_temperature,
+    follows_temperature,
 )
 
 ENTITY = "climate.test"
@@ -111,3 +112,61 @@ async def test_fahrenheit_defaults(hass: HomeAssistant) -> None:
     )
     await async_apply_temperature(hass, state, None, "°F")
     assert calls[0].data["temperature"] == 41
+
+
+PRESET_FEATURES = ClimateEntityFeature.TARGET_TEMPERATURE | ClimateEntityFeature.PRESET_MODE
+
+
+def preset_state(hass: HomeAssistant, heat_state: dict, presets: list[str], preset: str):
+    return set_state(
+        hass,
+        HVACMode.HEAT,
+        **{
+            **heat_state,
+            "preset_modes": presets,
+            "preset_mode": preset,
+            "supported_features": PRESET_FEATURES,
+        },
+    )
+
+
+async def test_preset_kept_by_default(hass: HomeAssistant, heat_state: dict) -> None:
+    presets = async_mock_service(hass, "climate", "set_preset_mode")
+    temps = async_mock_service(hass, "climate", "set_temperature")
+    state = preset_state(hass, heat_state, ["none", "comfort"], "comfort")
+    assert follows_temperature(state, 17, "°C")
+    assert await async_apply_temperature(hass, state, 20, "°C")
+    assert not presets
+    assert temps[0].data == {"entity_id": ENTITY, "temperature": 20}
+
+
+async def test_reset_preset_before_temperature(hass: HomeAssistant, heat_state: dict) -> None:
+    presets = async_mock_service(hass, "climate", "set_preset_mode")
+    temps = async_mock_service(hass, "climate", "set_temperature")
+    # Even at the right temperature, a comfort preset is not the schedule.
+    state = preset_state(hass, heat_state, ["none", "comfort"], "comfort")
+    assert not follows_temperature(state, 17, "°C", reset_preset=True)
+    assert await async_apply_temperature(hass, state, 17, "°C", reset_preset=True)
+    assert presets[0].data == {"entity_id": ENTITY, "preset_mode": "none"}
+    assert temps[0].data == {"entity_id": ENTITY, "temperature": 17}
+
+    state = preset_state(hass, heat_state, ["none", "comfort"], "none")
+    assert follows_temperature(state, 17, "°C", reset_preset=True)
+
+
+async def test_reset_preset_without_none_leaves_other_presets(
+    hass: HomeAssistant, heat_state: dict
+) -> None:
+    presets = async_mock_service(hass, "climate", "set_preset_mode")
+    state = preset_state(hass, heat_state, ["home", "away"], "home")
+    assert not await async_apply_temperature(hass, state, 17, "°C", reset_preset=True)
+    assert not presets
+
+
+async def test_reset_preset_without_none_leaves_away(hass: HomeAssistant, heat_state: dict) -> None:
+    presets = async_mock_service(hass, "climate", "set_preset_mode")
+    temps = async_mock_service(hass, "climate", "set_temperature")
+    state = preset_state(hass, heat_state, ["home", "away"], "away")
+    assert await async_apply_temperature(hass, state, 17, "°C", reset_preset=True)
+    assert presets[0].data == {"entity_id": ENTITY, "preset_mode": "home"}
+    assert temps[0].data == {"entity_id": ENTITY, "temperature": 17}

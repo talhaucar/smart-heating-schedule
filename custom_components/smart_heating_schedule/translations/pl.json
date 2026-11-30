@@ -16,10 +16,12 @@
         "title": "Opcje Smart Heating Schedule",
         "data": {
           "presence_entity": "Encja obecności",
+          "reset_preset": "Wyłączaj presety termostatu",
           "admin_only": "Pokazuj panel tylko administratorom"
         },
         "data_description": {
           "presence_entity": "Wybiera między harmonogramem W domu i Poza domem, gdy tryb obecności to Auto. Strefa liczy się jako poza domem, gdy nikogo w niej nie ma; osoba, tracker urządzenia lub grupa, gdy nie jest w domu; czujnik binarny lub przełącznik pomocniczy, gdy jest wyłączony.",
+          "reset_preset": "Przed ustawieniem zaplanowanej temperatury aktywny preset (np. komfort, eko) jest zmieniany na brak, aby termostat nie zachował ani później nie przywrócił temperatury presetu. W termostatach bez presetu „brak” wyłączany jest tylko tryb poza domem.",
           "admin_only": "Użytkownicy bez uprawnień administratora mogą przeglądać harmonogramy, ale nigdy ich nie zmieniają."
         }
       }

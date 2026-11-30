@@ -21,6 +21,7 @@ import voluptuous as vol
 from .const import (
     CONF_ADMIN_ONLY,
     CONF_PRESENCE_ENTITY,
+    CONF_RESET_PRESET,
     DEFAULT_PRESENCE_ENTITY,
     DOMAIN,
     PRESENCE_DOMAINS,
@@ -32,12 +33,14 @@ OPTIONS_SCHEMA = vol.Schema(
         vol.Required(CONF_PRESENCE_ENTITY): EntitySelector(
             EntitySelectorConfig(domain=PRESENCE_DOMAINS)
         ),
+        vol.Required(CONF_RESET_PRESET): BooleanSelector(),
         vol.Required(CONF_ADMIN_ONLY): BooleanSelector(),
     }
 )
 
 DEFAULT_OPTIONS = {
     CONF_PRESENCE_ENTITY: DEFAULT_PRESENCE_ENTITY,
+    CONF_RESET_PRESET: False,
     CONF_ADMIN_ONLY: False,
 }
 

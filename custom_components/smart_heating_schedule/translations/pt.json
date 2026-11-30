@@ -16,10 +16,12 @@
         "title": "Opções do Smart Heating Schedule",
         "data": {
           "presence_entity": "Entidade de presença",
+          "reset_preset": "Sair das predefinições do termostato",
           "admin_only": "Mostrar o painel somente para administradores"
         },
         "data_description": {
           "presence_entity": "Escolhe entre as programações Em casa e Fora quando o modo de presença é Automático. Uma zona conta como fora quando não há ninguém nela; uma pessoa, um rastreador de dispositivo ou um grupo quando não está em casa; um sensor binário ou um booleano de entrada quando está desligado.",
+          "reset_preset": "Antes de definir uma temperatura programada, uma predefinição ativa (por ex. conforto, eco) é mudada para nenhuma, para que o termostato não mantenha nem restaure depois a temperatura da predefinição. Em termostatos sem a predefinição “nenhuma”, só se sai de ausente.",
           "admin_only": "Usuários que não são administradores podem ver as programações, mas nunca alterá-las."
         }
       }

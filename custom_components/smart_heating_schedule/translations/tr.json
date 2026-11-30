@@ -16,10 +16,12 @@
         "title": "Smart Heating Schedule seçenekleri",
         "data": {
           "presence_entity": "Ev durumu varlığı",
+          "reset_preset": "Termostat ön ayarlarından çık",
           "admin_only": "Paneli yalnızca yöneticilere göster"
         },
         "data_description": {
           "presence_entity": "Ev durumu modu Otomatik olduğunda Evde ve Dışarıda programları arasında seçim yapar. Bir bölge, içinde kimse yokken dışarıda sayılır; bir kişi, cihaz izleyici veya grup evde değilken; bir ikili sensör veya giriş boole değeri kapalıyken.",
+          "reset_preset": "Programlanmış bir sıcaklık ayarlanmadan önce etkin ön ayar (ör. konfor, eko) yok olarak değiştirilir; böylece termostat ön ayarın sıcaklığını korumaz veya daha sonra geri yüklemez. “Yok” ön ayarı olmayan termostatlarda yalnızca dışarıda modundan çıkılır.",
           "admin_only": "Yönetici olmayan kullanıcılar programları görebilir ama asla değiştiremez."
         }
       }

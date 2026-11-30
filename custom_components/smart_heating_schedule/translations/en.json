@@ -16,10 +16,12 @@
         "title": "Smart Heating Schedule options",
         "data": {
           "presence_entity": "Presence entity",
+          "reset_preset": "Leave thermostat presets",
           "admin_only": "Only show the panel to administrators"
         },
         "data_description": {
           "presence_entity": "Decides between the home and away schedules when the presence mode is Auto. A zone counts as away when nobody is in it; a person, device tracker or group when it is not home; a binary sensor or input boolean when it is off.",
+          "reset_preset": "Before a scheduled temperature is set, an active preset (e.g. comfort, eco) is switched to none, so the thermostat does not keep or later restore the preset's temperature. On thermostats without a \"none\" preset only away is left.",
           "admin_only": "Non-admin users can view schedules but never change them."
         }
       }

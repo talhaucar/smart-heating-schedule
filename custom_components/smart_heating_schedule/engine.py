@@ -34,6 +34,7 @@ import voluptuous as vol
 from .climate_control import async_apply_temperature, follows_temperature
 from .const import (
     CONF_PRESENCE_ENTITY,
+    CONF_RESET_PRESET,
     DEFAULT_PRESENCE_ENTITY,
     DOMAIN,
     PRESENCE_AUTO,
@@ -79,6 +80,7 @@ class ScheduleEngine:
         self.entry = entry
         self.store = store
         self.presence_entity: str = entry.options.get(CONF_PRESENCE_ENTITY, DEFAULT_PRESENCE_ENTITY)
+        self.reset_preset: bool = entry.options.get(CONF_RESET_PRESET, False)
         self.profile: str = PROFILE_HOME
         self.segments: dict[str, Segment] = {}
         self.pending: set[str] = set()
@@ -264,6 +266,7 @@ class ScheduleEngine:
                 segment.temperature,
                 self.store.unit,
                 Context(),
+                reset_preset=self.reset_preset,
             ):
                 self._sent_at[entity_id] = dt_util.utcnow()
         except (HomeAssistantError, vol.Invalid, ValueError) as err:
@@ -342,7 +345,9 @@ class ScheduleEngine:
             # Cloud thermostats can report the new setpoint a while after the
             # command: only a state reported since then counts as a change.
             and (sent_at is None or state.last_updated >= sent_at)
-            and not follows_temperature(state, segment.temperature, self.store.unit)
+            and not follows_temperature(
+                state, segment.temperature, self.store.unit, self.reset_preset
+            )
         )
 
     # ------------------------------------------------------------------
