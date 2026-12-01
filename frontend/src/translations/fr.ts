@@ -50,6 +50,9 @@ export const fr: Strings = {
     schedule_mode: "Mode de programme",
     every_day: "Tous les jours",
     by_day: "Par jour",
+    every_day_title: "Utiliser un programme pour tous les jours ?",
+    every_day_text: "Le programme du {day} remplacera les programmes de tous les autres jours de la semaine. Cette action est irréversible.",
+    every_day_confirm: "Remplacer",
   },
   block: {
     edit: "Modifier la plage horaire",
@@ -81,8 +84,5 @@ export const fr: Strings = {
   error: {
     save: "Échec de l'enregistrement : {error}",
     resume: "Impossible de reprendre le programme : {error}",
-    schedule_mode: "Mode de programme",
-    every_day: "Tous les jours",
-    by_day: "Par jour",
   },
 };

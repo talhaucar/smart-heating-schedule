@@ -50,6 +50,9 @@ export const tr: Strings = {
     schedule_mode: "Program modu",
     every_day: "Her gün",
     by_day: "Güne göre",
+    every_day_title: "Her gün için tek bir program kullanılsın mı?",
+    every_day_text: "{day} programı haftanın diğer tüm günlerinin programlarının yerini alacak. Bu işlem geri alınamaz.",
+    every_day_confirm: "Değiştir",
   },
   block: {
     edit: "Zaman dilimini düzenle",
@@ -81,8 +84,5 @@ export const tr: Strings = {
   error: {
     save: "Kaydedilemedi: {error}",
     resume: "Programa devam edilemedi: {error}",
-    schedule_mode: "Program modu",
-    every_day: "Her gün",
-    by_day: "Güne göre",
   },
 };

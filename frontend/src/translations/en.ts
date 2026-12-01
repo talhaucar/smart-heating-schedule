@@ -48,6 +48,9 @@ export const en = {
     schedule_mode: "Schedule mode",
     every_day: "Every day",
     by_day: "By day",
+    every_day_title: "Use one schedule for every day?",
+    every_day_text: "{day}'s schedule will replace the schedules of all other days of the week. This cannot be undone.",
+    every_day_confirm: "Replace",
   },
   block: {
     edit: "Edit time block",
@@ -79,9 +82,6 @@ export const en = {
   error: {
     save: "Could not save: {error}",
     resume: "Could not restore the schedule: {error}",
-    schedule_mode: "Schedule mode",
-    every_day: "Every day",
-    by_day: "By day",
   },
 };
 

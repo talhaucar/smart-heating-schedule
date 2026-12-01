@@ -51,6 +51,9 @@ export const pt: Strings = {
     schedule_mode: "Modo de horário",
     every_day: "Todos os dias",
     by_day: "Por dia",
+    every_day_title: "Usar um horário para todos os dias?",
+    every_day_text: "O horário de {day} substituirá os horários de todos os outros dias da semana. Não é possível desfazer.",
+    every_day_confirm: "Substituir",
   },
   block: {
     edit: "Editar faixa de horário",
@@ -82,8 +85,5 @@ export const pt: Strings = {
   error: {
     save: "Não foi possível salvar: {error}",
     resume: "Não foi possível retomar a programação: {error}",
-    schedule_mode: "Modo de horário",
-    every_day: "Todos os dias",
-    by_day: "Por dia",
   },
 };

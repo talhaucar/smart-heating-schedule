@@ -50,6 +50,9 @@ export const pl: Strings = {
     schedule_mode: "Tryb harmonogramu",
     every_day: "Codziennie",
     by_day: "Według dni",
+    every_day_title: "Użyć jednego harmonogramu na każdy dzień?",
+    every_day_text: "Harmonogram z dnia „{day}” zastąpi harmonogramy wszystkich pozostałych dni tygodnia. Tej operacji nie można cofnąć.",
+    every_day_confirm: "Zastąp",
   },
   block: {
     edit: "Edytuj przedział czasu",
@@ -81,8 +84,5 @@ export const pl: Strings = {
   error: {
     save: "Nie udało się zapisać: {error}",
     resume: "Nie udało się wznowić harmonogramu: {error}",
-    schedule_mode: "Tryb harmonogramu",
-    every_day: "Codziennie",
-    by_day: "Według dni",
   },
 };

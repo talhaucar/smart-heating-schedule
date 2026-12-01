@@ -50,6 +50,9 @@ export const ru: Strings = {
     schedule_mode: "Режим расписания",
     every_day: "Каждый день",
     by_day: "По дням",
+    every_day_title: "Одно расписание на каждый день?",
+    every_day_text: "Расписание дня «{day}» заменит расписания всех остальных дней недели. Это действие нельзя отменить.",
+    every_day_confirm: "Заменить",
   },
   block: {
     edit: "Изменить интервал",
@@ -81,8 +84,5 @@ export const ru: Strings = {
   error: {
     save: "Не удалось сохранить: {error}",
     resume: "Не удалось возобновить расписание: {error}",
-    schedule_mode: "Режим расписания",
-    every_day: "Каждый день",
-    by_day: "По дням",
   },
 };

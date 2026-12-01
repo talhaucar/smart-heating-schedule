@@ -50,6 +50,9 @@ export const nl: Strings = {
     schedule_mode: "Schemamodus",
     every_day: "Elke dag",
     by_day: "Per dag",
+    every_day_title: "Eén schema voor elke dag gebruiken?",
+    every_day_text: "Het schema van {day} vervangt de schema's van alle andere dagen van de week. Dit kan niet ongedaan worden gemaakt.",
+    every_day_confirm: "Vervangen",
   },
   block: {
     edit: "Tijdsblok bewerken",
@@ -81,8 +84,5 @@ export const nl: Strings = {
   error: {
     save: "Opslaan mislukt: {error}",
     resume: "Schema hervatten mislukt: {error}",
-    schedule_mode: "Schemamodus",
-    every_day: "Elke dag",
-    by_day: "Per dag",
   },
 };

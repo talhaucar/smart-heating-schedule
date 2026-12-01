@@ -49,6 +49,9 @@ export const zhHans: Strings = {
     schedule_mode: "日程模式",
     every_day: "每天",
     by_day: "按天",
+    every_day_title: "每天使用同一日程？",
+    every_day_text: "{day}的日程将替换本周其他所有日子的日程。此操作无法撤销。",
+    every_day_confirm: "替换",
   },
   block: {
     edit: "编辑时间段",
@@ -80,8 +83,5 @@ export const zhHans: Strings = {
   error: {
     save: "无法保存：{error}",
     resume: "无法恢复日程：{error}",
-    schedule_mode: "日程模式",
-    every_day: "每天",
-    by_day: "按天",
   },
 };

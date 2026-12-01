@@ -48,6 +48,7 @@ export class RoomView extends LitElement {
   @state() private _blockDialog: { day: string; index: number | null } | null = null;
   @state() private _copyOpen = false;
   @state() private _removeOpen = false;
+  @state() private _dailyConfirmOpen = false;
 
   private _initialized = false;
 
@@ -218,13 +219,14 @@ export class RoomView extends LitElement {
             { value: "weekly", label: this.localize("room.by_day"), icon: mdiCalendarWeek },
           ]}
           @value-changed=${(ev: CustomEvent) => {
-            const daily = ev.detail.value === "daily";
-            this._dailyMode = daily;
-            if (daily) {
+            if (ev.detail.value !== "daily") {
+              this._dailyMode = false;
+            } else if (!readOnly && !allDaysEqual(week)) {
+              // Every day overwrites the other days with today's schedule: ask first.
+              this._dailyConfirmOpen = true;
+            } else {
+              this._dailyMode = true;
               this._dailyExpanded = true;
-              if (!readOnly && !allDaysEqual(week)) {
-                this._saveWeek(withAllDays(week, week.days[today]));
-              }
             }
           }}
         ></shs-segment-control>
@@ -316,6 +318,29 @@ export class RoomView extends LitElement {
         </button>
         <button slot="actions" class="filled-button danger" @click=${this._remove}>
           ${this.localize("common.remove")}
+        </button>
+      </shs-dialog>
+
+      <shs-dialog
+        .open=${this._dailyConfirmOpen}
+        .heading=${this.localize("room.every_day_title")}
+        @closed=${() => (this._dailyConfirmOpen = false)}
+      >
+        <p>${this.localize("room.every_day_text", { day: this._dayLabel(today) })}</p>
+        <button slot="actions" class="text-button" @click=${() => (this._dailyConfirmOpen = false)}>
+          ${this.localize("common.cancel")}
+        </button>
+        <button
+          slot="actions"
+          class="filled-button danger"
+          @click=${() => {
+            this._dailyConfirmOpen = false;
+            this._dailyMode = true;
+            this._dailyExpanded = true;
+            this._saveWeek(withAllDays(week, week.days[today]));
+          }}
+        >
+          ${this.localize("room.every_day_confirm")}
         </button>
       </shs-dialog>
     `;

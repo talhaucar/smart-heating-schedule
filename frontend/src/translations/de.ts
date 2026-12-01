@@ -50,6 +50,9 @@ export const de: Strings = {
     schedule_mode: "Zeitplanmodus",
     every_day: "Jeden Tag",
     by_day: "Pro Tag",
+    every_day_title: "Einen Zeitplan für jeden Tag?",
+    every_day_text: "Der Zeitplan von {day} ersetzt die Zeitpläne aller anderen Wochentage. Das kann nicht rückgängig gemacht werden.",
+    every_day_confirm: "Ersetzen",
   },
   block: {
     edit: "Zeitblock bearbeiten",
@@ -81,8 +84,5 @@ export const de: Strings = {
   error: {
     save: "Speichern fehlgeschlagen: {error}",
     resume: "Zeitplan konnte nicht fortgesetzt werden: {error}",
-    schedule_mode: "Zeitplanmodus",
-    every_day: "Jeden Tag",
-    by_day: "Pro Tag",
   },
 };
