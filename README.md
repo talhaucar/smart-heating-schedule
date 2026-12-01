@@ -11,9 +11,11 @@ The integration adds a **Smart Heating Schedule** page to the sidebar. On it you
 - see every day of the week (Monday to Sunday) as a coloured timeline, which expands into its time blocks
 - add, edit and delete time blocks on a 15-minute grid. Overlapping blocks are shortened or replaced, as in Tado.
 - set a block to a temperature or to **Off** (frost protection on devices that can't turn off)
+- use **Every day** to edit one schedule for the whole week, or **By day** to give each day its own
 - copy one day and paste it onto another, or copy a whole schedule to other rooms
 - switch Home and Away automatically from presence (`zone.home` by default), or set it by hand
-- see when someone changed a thermostat by hand, and go back to the schedule with one tap (**Restore schedule**)
+- see when someone changed a thermostat by hand, what it was set to and when the schedule takes over again, and go back to the schedule with one tap (**Restore schedule**)
+- react to block changes in automations with the `smart_heating_schedule_block_started` [event](#events)
 
 It is vendor agnostic: it works with Tado, Netatmo, Zigbee/Z-Wave radiator valves, `generic_thermostat`, Ecobee, Nest and any other `climate` entity. Celsius and Fahrenheit both work, and the UI follows your Home Assistant theme, language (English, German, Dutch, French, Spanish, Italian, Polish, Portuguese, Russian, Turkish and Simplified Chinese included) and 12/24-hour setting.
 
@@ -42,7 +44,7 @@ Requires Home Assistant 2026.3 or newer.
 1. Open **Smart Heating Schedule** in the sidebar and choose **Add thermostat**. The thermostat starts with a default schedule: Home 18° / 20° from 07:00 / 18° from 22:00, and Away 16° all day (64° / 68° / 64° and 61° °F).
 2. Tap a day to see its time blocks. Tap a block to change its times or temperature, or use **Add time block**.
 3. Use the **Home | Away** switch at the top to edit the away schedule.
-4. To give several days the same schedule, use the copy button on one day and the paste button on the others.
+4. To use the same schedule every day, choose **Every day** under the Home | Away switch: there is then one 24-hour card, and every change applies to all seven days. Switching to Every day while the days differ asks before today's schedule replaces the other days. Under **By day**, you can copy one day and paste it onto others.
 
 Changes are saved immediately, like in the Tado app.
 
@@ -74,7 +76,7 @@ The **Presence** control at the top of the panel, also available as the entity `
 
 - **Auto**: follows the presence entity. The default is `zone.home`, which counts as away when nobody is in it. You can choose another entity under **Settings → Devices & services → Smart Heating Schedule → Configure**:
   - a `person`, `device_tracker` or `group`: away when it isn't `home`
-  - a `binary_sensor` or `input_boolean`: away when it is `off`
+  - a `binary_sensor` or `input_boolean`: away when it is `off`. For a sensor that is `on` while nobody is home, such as a vacation switch, set **Binary sensor "on" means** to **Away** in the same place.
 - **Home** / **Away**: forces one profile, like Tado's manual Home/Away.
 
 Presence changes are debounced by a few seconds. If presence is unknown, the home schedule is used.
