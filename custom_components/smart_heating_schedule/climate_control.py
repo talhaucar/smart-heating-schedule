@@ -16,6 +16,7 @@ from homeassistant.components.climate import (
     ATTR_TARGET_TEMP_STEP,
     DOMAIN as CLIMATE_DOMAIN,
     PRESET_AWAY,
+    PRESET_HOME,
     PRESET_NONE,
     SERVICE_SET_HVAC_MODE,
     SERVICE_SET_PRESET_MODE,
@@ -71,7 +72,8 @@ def _reset_preset(state: State) -> str | None:
     """Return the preset to switch to before a scheduled temperature, if any.
 
     With a "none" preset every other preset is left. Without one, only "away"
-    is left (for the first other preset), e.g. Tado's home/away.
+    is left, and only for a "home" preset (e.g. Tado's home/away): picking any
+    other preset could switch the thermostat to boost, eco or similar.
     """
     current = state.attributes.get(ATTR_PRESET_MODE)
     features = ClimateEntityFeature(state.attributes.get(ATTR_SUPPORTED_FEATURES, 0))
@@ -80,8 +82,8 @@ def _reset_preset(state: State) -> str | None:
     presets = state.attributes.get(ATTR_PRESET_MODES) or []
     if PRESET_NONE in presets:
         return PRESET_NONE
-    if current == PRESET_AWAY:
-        return next((preset for preset in presets if preset != PRESET_AWAY), None)
+    if current == PRESET_AWAY and PRESET_HOME in presets:
+        return PRESET_HOME
     return None
 
 

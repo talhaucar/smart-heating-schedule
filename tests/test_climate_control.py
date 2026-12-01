@@ -170,3 +170,12 @@ async def test_reset_preset_without_none_leaves_away(hass: HomeAssistant, heat_s
     assert await async_apply_temperature(hass, state, 17, "°C", reset_preset=True)
     assert presets[0].data == {"entity_id": ENTITY, "preset_mode": "home"}
     assert temps[0].data == {"entity_id": ENTITY, "temperature": 17}
+
+
+async def test_reset_preset_without_home_keeps_away(hass: HomeAssistant, heat_state: dict) -> None:
+    # Without "none" or "home" there is no safe preset: boost must not be picked.
+    presets = async_mock_service(hass, "climate", "set_preset_mode")
+    state = preset_state(hass, heat_state, ["away", "boost", "comfort"], "away")
+    assert follows_temperature(state, 17, "°C", reset_preset=True)
+    assert not await async_apply_temperature(hass, state, 17, "°C", reset_preset=True)
+    assert not presets

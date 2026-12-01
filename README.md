@@ -66,7 +66,7 @@ Temperatures are clamped to each device's `min_temp` / `max_temp`.
 
 #### Thermostat presets
 
-Some thermostats (e.g. `generic_thermostat`) keep a preset such as `comfort` or `eco` active after a new temperature is set, and may restore the preset's own temperature later. Turn on **Leave thermostat presets** under **Settings → Devices & services → Smart Heating Schedule → Configure** to switch an active preset to `none` before each scheduled temperature. Thermostats without a `none` preset only leave `away` (e.g. Tado's home/away). While the option is on, a preset chosen on the thermostat counts as a manual change. The option is off by default.
+Some thermostats (e.g. `generic_thermostat`) keep a preset such as `comfort` or `eco` active after a new temperature is set, and may restore the preset's own temperature later. Turn on **Leave thermostat presets** under **Settings → Devices & services → Smart Heating Schedule → Configure** to switch an active preset to `none` before each scheduled temperature. Thermostats without a `none` preset only switch from `away` to `home` (e.g. Tado's home/away); other presets are left alone. While the option is on, a preset chosen on the thermostat counts as a manual change. The option is off by default.
 
 ### Home and Away
 
