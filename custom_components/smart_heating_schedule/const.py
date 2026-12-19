@@ -78,3 +78,9 @@ ATTR_LAST_ERROR: Final = "last_error"
 SERVICE_RESUME_SCHEDULE: Final = "resume_schedule"
 SERVICE_GET_SCHEDULE: Final = "get_schedule"
 SERVICE_SET_SCHEDULE: Final = "set_schedule"
+SERVICE_SET_MANUAL_TEMPERATURE: Final = "set_manual_temperature"
+
+# How long a change from set_manual_temperature lasts, when no time is given.
+UNTIL_NEXT_BLOCK: Final = "next_block"
+UNTIL_RESTORED: Final = "restored"
+UNTIL_OPTIONS: Final = [UNTIL_NEXT_BLOCK, UNTIL_RESTORED]

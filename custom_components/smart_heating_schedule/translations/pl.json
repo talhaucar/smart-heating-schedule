@@ -75,6 +75,18 @@
     },
     "invalid_schedule": {
       "message": "Nieprawidłowy harmonogram: {error}"
+    },
+    "schedule_off": {
+      "message": "Inteligentny harmonogram {entity_id} jest wyłączony."
+    },
+    "end_in_past": {
+      "message": "Godzina końca musi być w przyszłości."
+    },
+    "thermostat_unavailable": {
+      "message": "{entity_id} jest niedostępny."
+    },
+    "no_temperature": {
+      "message": "Podaj temperaturę lub wyłącz ogrzewanie."
     }
   },
   "issues": {
@@ -141,6 +153,32 @@
           "description": "Tygodniowy harmonogram używany, gdy nikogo nie ma w domu."
         }
       }
+    },
+    "set_manual_temperature": {
+      "name": "Ustaw temperaturę ręczną",
+      "description": "Ustawia termostat na temperaturę jako zmianę ręczną, jak ręcznie, wraz z czasem jej trwania: przez określony czas, do godziny, do następnego bloku lub do przywrócenia harmonogramu. Bez czasu obowiązuje ustawienie Zmiany ręczne pomieszczenia.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatura",
+          "description": "Temperatura do ustawienia."
+        },
+        "heating_off": {
+          "name": "Ogrzewanie wyłączone",
+          "description": "Wyłącza ogrzewanie zamiast ustawiać temperaturę."
+        },
+        "duration": {
+          "name": "Czas trwania",
+          "description": "Jak długo trwa zmiana, również między blokami."
+        },
+        "end_time": {
+          "name": "Godzina końca",
+          "description": "Kiedy harmonogram znów przejmuje. Godzina oznacza najbliższy moment, gdy zegar ją wskaże."
+        },
+        "until": {
+          "name": "Do",
+          "description": "Zachowaj zmianę do następnego bloku lub do przywrócenia harmonogramu."
+        }
+      }
     }
   },
   "selector": {
@@ -148,6 +186,12 @@
       "options": {
         "home": "W domu",
         "away": "Poza domem"
+      }
+    },
+    "until": {
+      "options": {
+        "next_block": "Do następnego bloku",
+        "restored": "Dopóki nie przywrócę harmonogramu"
       }
     }
   }

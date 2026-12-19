@@ -75,6 +75,18 @@
     },
     "invalid_schedule": {
       "message": "无效的日程：{error}"
+    },
+    "schedule_off": {
+      "message": "{entity_id} 的智能日程已关闭。"
+    },
+    "end_in_past": {
+      "message": "结束时间必须在将来。"
+    },
+    "thermostat_unavailable": {
+      "message": "{entity_id} 不可用。"
+    },
+    "no_temperature": {
+      "message": "请提供温度，或关闭供暖。"
     }
   },
   "issues": {
@@ -141,6 +153,32 @@
           "description": "无人在家时使用的每周日程。"
         }
       }
+    },
+    "set_manual_temperature": {
+      "name": "设置手动温度",
+      "description": "将恒温器设为某个温度，作为手动更改（如同手动调节），并指定持续多久：一段时间、到某个时间、到下一个时间段或直到恢复日程。未指定时间时，适用房间的“手动更改”设置。",
+      "fields": {
+        "temperature": {
+          "name": "温度",
+          "description": "要设置的温度。"
+        },
+        "heating_off": {
+          "name": "关闭供暖",
+          "description": "关闭供暖，而不是设置温度。"
+        },
+        "duration": {
+          "name": "持续时间",
+          "description": "更改持续多久，可跨越时间段。"
+        },
+        "end_time": {
+          "name": "结束时间",
+          "description": "日程何时重新接管。时刻表示时钟下一次显示该时间时。"
+        },
+        "until": {
+          "name": "直到",
+          "description": "保持更改直到下一个时间段或直到恢复日程。"
+        }
+      }
     }
   },
   "selector": {
@@ -148,6 +186,12 @@
       "options": {
         "home": "在家",
         "away": "离家"
+      }
+    },
+    "until": {
+      "options": {
+        "next_block": "直到下一个时间段",
+        "restored": "直到我恢复日程"
       }
     }
   }

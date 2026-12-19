@@ -75,6 +75,18 @@
     },
     "invalid_schedule": {
       "message": "Programação inválida: {error}"
+    },
+    "schedule_off": {
+      "message": "O horário inteligente de {entity_id} está desligado."
+    },
+    "end_in_past": {
+      "message": "A hora de fim tem de estar no futuro."
+    },
+    "thermostat_unavailable": {
+      "message": "{entity_id} não está disponível."
+    },
+    "no_temperature": {
+      "message": "Indique uma temperatura ou desligue o aquecimento."
     }
   },
   "issues": {
@@ -141,6 +153,32 @@
           "description": "A programação semanal usada quando não há ninguém em casa."
         }
       }
+    },
+    "set_manual_temperature": {
+      "name": "Definir temperatura manual",
+      "description": "Define um termóstato para uma temperatura como alteração manual, como à mão, com a sua duração: durante um tempo, até uma hora, até ao próximo bloco ou até repor o horário. Sem tempo aplica-se a definição Alterações manuais da divisão.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatura",
+          "description": "A temperatura a definir."
+        },
+        "heating_off": {
+          "name": "Aquecimento desligado",
+          "description": "Desliga o aquecimento em vez de definir uma temperatura."
+        },
+        "duration": {
+          "name": "Duração",
+          "description": "Quanto tempo dura a alteração, também entre blocos."
+        },
+        "end_time": {
+          "name": "Hora de fim",
+          "description": "Quando o horário retoma. Uma hora significa a próxima vez que o relógio a mostrar."
+        },
+        "until": {
+          "name": "Até",
+          "description": "Manter a alteração até ao próximo bloco ou até repor o horário."
+        }
+      }
     }
   },
   "selector": {
@@ -148,6 +186,12 @@
       "options": {
         "home": "Em casa",
         "away": "Fora"
+      }
+    },
+    "until": {
+      "options": {
+        "next_block": "Até ao próximo bloco",
+        "restored": "Até eu repor o horário"
       }
     }
   }

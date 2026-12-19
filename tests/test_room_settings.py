@@ -441,3 +441,152 @@ async def test_websocket_room_presence_for_users(
     ):
         await client.send_json_auto_id(message)
         assert (await _result(client))["error"]["code"] == "unauthorized"
+
+
+# ----------------------------------------------------------------------
+# set_manual_temperature
+
+
+async def set_manual(hass: HomeAssistant, **data: Any) -> None:
+    await hass.services.async_call(
+        DOMAIN, "set_manual_temperature", {"entity_id": CLIMATE, **data}, blocking=True
+    )
+    await hass.async_block_till_done()
+
+
+async def test_set_manual_until_a_time(
+    hass: HomeAssistant, config_entry: MockConfigEntry, freezer, set_temperature, heat_state
+) -> None:
+    engine = await start_with_room(hass, config_entry, heat_state)
+    await set_manual(hass, temperature=22, end_time="23:30")
+    assert set_temperature[-1].data == {"entity_id": CLIMATE, "temperature": 22.0}
+    # The thermostat reports the new setpoint: not a change by hand.
+    thermostat(hass, heat_state, 22)
+    await hass.async_block_till_done()
+    status = engine.room_status(CLIMATE)
+    assert status["overridden"]
+    until = datetime(2026, 10, 26, 23, 30, tzinfo=TZ)
+    assert dt_util.parse_datetime(status["overridden_until"]) == until
+
+    # The 22:00 block waits, although the room's setting is "next block".
+    await move_to(hass, freezer, datetime(2026, 10, 26, 22, 0, 1, tzinfo=TZ))
+    assert set_temperature[-1].data["temperature"] == 22.0
+
+    # It survives a restart.
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    engine = config_entry.runtime_data
+    assert engine.room_status(CLIMATE)["overridden"]
+
+    await move_to(hass, freezer, datetime(2026, 10, 26, 23, 30, 1, tzinfo=TZ))
+    assert set_temperature[-1].data["temperature"] == 18.0
+    assert not engine.room_status(CLIMATE)["overridden"]
+
+
+async def test_set_manual_time_of_day_is_tomorrow_when_passed(
+    hass: HomeAssistant, config_entry: MockConfigEntry, freezer, set_temperature, heat_state
+) -> None:
+    engine = await start_with_room(hass, config_entry, heat_state)
+    await set_manual(hass, temperature=21, end_time="07:00:00")
+    until = datetime(2026, 10, 27, 7, 0, tzinfo=TZ)
+    assert dt_util.parse_datetime(engine.room_status(CLIMATE)["overridden_until"]) == until
+
+
+async def test_set_manual_for_a_duration(
+    hass: HomeAssistant, config_entry: MockConfigEntry, freezer, set_temperature, heat_state
+) -> None:
+    engine = await start_with_room(hass, config_entry, heat_state)
+    await set_manual(hass, temperature=23, duration={"minutes": 45})
+    until = datetime(2026, 10, 26, 12, 45, tzinfo=TZ)
+    assert dt_util.parse_datetime(engine.room_status(CLIMATE)["overridden_until"]) == until
+    thermostat(hass, heat_state, 23)
+    await move_to(hass, freezer, datetime(2026, 10, 26, 12, 45, 1, tzinfo=TZ))
+    assert set_temperature[-1].data["temperature"] == 20.0
+
+
+async def test_set_manual_until_next_block(
+    hass: HomeAssistant, config_entry: MockConfigEntry, freezer, set_temperature, heat_state
+) -> None:
+    # The room keeps changes by hand until restored; the action asks for less.
+    engine = await start_with_room(hass, config_entry, heat_state, manual_change="hold")
+    await set_manual(hass, temperature=22, until="next_block")
+    thermostat(hass, heat_state, 22)
+    await hass.async_block_till_done()
+    status = engine.room_status(CLIMATE)
+    assert status["overridden"]
+    assert dt_util.parse_datetime(status["overridden_until"]) == datetime(
+        2026, 10, 26, 22, 0, tzinfo=TZ
+    )
+    await move_to(hass, freezer, datetime(2026, 10, 26, 22, 0, 1, tzinfo=TZ))
+    assert set_temperature[-1].data["temperature"] == 18.0
+    assert not engine.room_status(CLIMATE)["overridden"]
+
+
+async def test_set_manual_until_restored(
+    hass: HomeAssistant, config_entry: MockConfigEntry, freezer, set_temperature, heat_state
+) -> None:
+    engine = await start_with_room(hass, config_entry, heat_state)
+    await set_manual(hass, temperature=20, until="restored")
+    # Even the block's own temperature is kept as a hold.
+    assert engine.room_status(CLIMATE)["overridden"]
+    assert engine.room_status(CLIMATE)["overridden_until"] is None
+    calls = len(set_temperature)
+    await move_to(hass, freezer, datetime(2026, 10, 27, 7, 0, 1, tzinfo=TZ))
+    assert len(set_temperature) == calls
+
+    await hass.services.async_call(DOMAIN, "resume_schedule", {"entity_id": CLIMATE}, blocking=True)
+    await hass.async_block_till_done()
+    assert not engine.room_status(CLIMATE)["overridden"]
+
+
+async def test_set_manual_without_time_follows_room_setting(
+    hass: HomeAssistant, config_entry: MockConfigEntry, freezer, set_temperature, heat_state
+) -> None:
+    engine = await start_with_room(
+        hass, config_entry, heat_state, manual_change="timer", manual_duration=60
+    )
+    await set_manual(hass, temperature=22)
+    until = datetime(2026, 10, 26, 13, 0, tzinfo=TZ)
+    assert dt_util.parse_datetime(engine.room_status(CLIMATE)["overridden_until"]) == until
+
+
+async def test_set_manual_then_changed_by_hand(
+    hass: HomeAssistant, config_entry: MockConfigEntry, freezer, set_temperature, heat_state
+) -> None:
+    engine = await start_with_room(hass, config_entry, heat_state)
+    await set_manual(hass, temperature=22, until="restored")
+    thermostat(hass, heat_state, 22)
+    await hass.async_block_till_done()
+    # Changed by hand: now an ordinary change, until the next block.
+    thermostat(hass, heat_state, 21)
+    await hass.async_block_till_done()
+    status = engine.room_status(CLIMATE)
+    assert status["overridden"]
+    assert dt_util.parse_datetime(status["overridden_until"]) == datetime(
+        2026, 10, 26, 22, 0, tzinfo=TZ
+    )
+    await move_to(hass, freezer, datetime(2026, 10, 26, 22, 0, 1, tzinfo=TZ))
+    assert set_temperature[-1].data["temperature"] == 18.0
+
+
+async def test_set_manual_heating_off_and_errors(
+    hass: HomeAssistant, config_entry: MockConfigEntry, freezer, set_temperature, heat_state
+) -> None:
+    from homeassistant.exceptions import ServiceValidationError
+    import voluptuous as vol
+
+    engine = await start_with_room(hass, config_entry, heat_state)
+    hvac = async_mock_service(hass, "climate", "set_hvac_mode")
+    await set_manual(hass, heating_off=True, duration="01:00:00")
+    assert hvac[-1].data == {"entity_id": CLIMATE, "hvac_mode": "off"}
+    assert engine.room_status(CLIMATE)["overridden"]
+
+    with pytest.raises(vol.Invalid):
+        await set_manual(hass, temperature=21, duration="01:00:00", until="restored")
+    with pytest.raises(vol.Invalid):
+        await set_manual(hass)
+    with pytest.raises(ServiceValidationError):
+        await set_manual(hass, temperature=21, end_time="2026-10-26 11:00:00")
+    await engine.async_update_room(CLIMATE, enabled=False)
+    with pytest.raises(ServiceValidationError):
+        await set_manual(hass, temperature=21)

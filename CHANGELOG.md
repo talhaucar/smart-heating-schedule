@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- **Action `set_manual_temperature`**: sets a thermostat to a temperature (or off) as a manual change, and says per change how long it lasts, like Tado's manual control: for a time (`duration`), until a time (`end_time`), until the next time block or until the schedule is restored (`until`). Without one, the room's Manual changes setting applies. The panel, the sensor's `overridden_until`, restarts and Restore schedule handle it like a change by hand.
+
 ## 0.3.0 (2026-12-14)
 
 ### New

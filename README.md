@@ -93,6 +93,8 @@ The **Manual changes** room setting decides how long a change made on the thermo
 - **For a set time**: the change lasts for the chosen time, also across block boundaries and Home/Away switches, as with Tado's timer. Another change by hand starts the timer over.
 - **Until I restore the schedule**: the change lasts until you choose **Restore schedule** or call `smart_heating_schedule.resume_schedule`.
 
+Automations, scripts and dashboards can make such a change themselves with `smart_heating_schedule.set_manual_temperature`, and say per change how long it lasts, like Tado's manual control: for a time, until a time, until the next time block or until the schedule is restored. See [Actions](#actions).
+
 While a timed or held change lasts, nothing is sent to that thermostat: not at block boundaries, not when Home/Away switches and not when you edit the schedule. It ends early when you restore the schedule, turn the smart schedule off and on, or set the thermostat back to the current block's temperature by hand. Timers and held changes survive restarts; a timer that ran out while Home Assistant was stopped ends at startup.
 
 How each thermostat is handled depends on what it supports:
@@ -180,6 +182,20 @@ action: smart_heating_schedule.resume_schedule
 target:
   entity_id: climate.bedroom
 
+# Set a temperature as a manual change, with how long it lasts.
+# Give one of duration, end_time or until; without one, the room's
+# Manual changes setting applies, as for a change on the thermostat.
+action: smart_heating_schedule.set_manual_temperature
+target:
+  entity_id: climate.bedroom
+data:
+  temperature: 21
+  end_time: "22:30"        # a time of day (next time the clock shows it) or a date and time
+  # duration: "01:30:00"   # or: for a time
+  # until: next_block      # or: until the next time block
+  # until: restored        # or: until the schedule is restored
+  # heating_off: true      # instead of temperature: turn the heating off
+
 # Read a schedule (e.g. to copy it into set_schedule)
 action: smart_heating_schedule.get_schedule
 data:
@@ -205,7 +221,9 @@ data:
       sun: [...]
 ```
 
-Room settings (presence, manual changes, room temperature) are not part of these actions; `set_schedule` keeps them as they are.
+A change from `set_manual_temperature` shows in the panel and on the scheduled temperature sensor (`overridden`, `overridden_until`) like a change by hand, survives restarts, and ends early with `resume_schedule` or **Restore schedule**. Changing the thermostat by hand while it lasts turns it into an ordinary manual change, handled as the room's setting says.
+
+Room settings (presence, manual changes, room temperature) are not part of `get_schedule` and `set_schedule`; `set_schedule` keeps them as they are.
 
 All seven days (`mon` to `sun`) are required. Each day is a list of blocks. The first block starts at `00:00`, each block runs until the next one starts (the last one until midnight), starts fall on a 15-minute grid, and `temperature: null` means Off. Temperatures are in your Home Assistant unit system.
 

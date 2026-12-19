@@ -75,6 +75,18 @@
     },
     "invalid_schedule": {
       "message": "Ungültiger Zeitplan: {error}"
+    },
+    "schedule_off": {
+      "message": "Der intelligente Zeitplan von {entity_id} ist ausgeschaltet."
+    },
+    "end_in_past": {
+      "message": "Die Endzeit muss in der Zukunft liegen."
+    },
+    "thermostat_unavailable": {
+      "message": "{entity_id} ist nicht verfügbar."
+    },
+    "no_temperature": {
+      "message": "Gib eine Temperatur an oder schalte die Heizung aus."
     }
   },
   "issues": {
@@ -141,6 +153,32 @@
           "description": "Der Wochenzeitplan, wenn niemand zu Hause ist."
         }
       }
+    },
+    "set_manual_temperature": {
+      "name": "Manuelle Temperatur einstellen",
+      "description": "Stellt ein Thermostat als manuelle Änderung auf eine Temperatur ein, wie von Hand, und legt fest, wie lange sie gilt: für eine Dauer, bis zu einer Uhrzeit, bis zum nächsten Zeitblock oder bis der Zeitplan wiederhergestellt wird. Ohne Zeitangabe gilt die Einstellung Manuelle Änderungen des Raums.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatur",
+          "description": "Die einzustellende Temperatur."
+        },
+        "heating_off": {
+          "name": "Heizung aus",
+          "description": "Schaltet die Heizung aus, statt eine Temperatur einzustellen."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Wie lange die Änderung gilt, auch über Zeitblöcke hinweg."
+        },
+        "end_time": {
+          "name": "Endzeit",
+          "description": "Wann der Zeitplan wieder übernimmt. Eine Uhrzeit bedeutet das nächste Mal, wenn die Uhr sie anzeigt."
+        },
+        "until": {
+          "name": "Bis",
+          "description": "Die Änderung bis zum nächsten Zeitblock oder bis zur Wiederherstellung des Zeitplans behalten."
+        }
+      }
     }
   },
   "selector": {
@@ -148,6 +186,12 @@
       "options": {
         "home": "Zuhause",
         "away": "Abwesend"
+      }
+    },
+    "until": {
+      "options": {
+        "next_block": "Bis zum nächsten Zeitblock",
+        "restored": "Bis ich den Zeitplan wiederherstelle"
       }
     }
   }
