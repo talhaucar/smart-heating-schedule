@@ -75,6 +75,18 @@
     },
     "invalid_schedule": {
       "message": "Ongeldig schema: {error}"
+    },
+    "schedule_off": {
+      "message": "Het slimme schema van {entity_id} staat uit."
+    },
+    "end_in_past": {
+      "message": "De eindtijd moet in de toekomst liggen."
+    },
+    "thermostat_unavailable": {
+      "message": "{entity_id} is niet beschikbaar."
+    },
+    "no_temperature": {
+      "message": "Geef een temperatuur op, of zet de verwarming uit."
     }
   },
   "issues": {
@@ -141,6 +153,32 @@
           "description": "Het weekschema dat geldt als er niemand thuis is."
         }
       }
+    },
+    "set_manual_temperature": {
+      "name": "Handmatige temperatuur instellen",
+      "description": "Zet een thermostaat op een temperatuur als handmatige wijziging, zoals met de hand, en bepaalt hoe lang die geldt: een tijdsduur, tot een tijdstip, tot het volgende tijdsblok of tot het schema wordt hersteld. Zonder tijd geldt de instelling Handmatige wijzigingen van de ruimte.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatuur",
+          "description": "De temperatuur om in te stellen."
+        },
+        "heating_off": {
+          "name": "Verwarming uit",
+          "description": "Zet de verwarming uit in plaats van een temperatuur in te stellen."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Hoe lang de wijziging geldt, ook over tijdsblokken heen."
+        },
+        "end_time": {
+          "name": "Eindtijd",
+          "description": "Wanneer het schema het weer overneemt. Een tijdstip betekent de eerstvolgende keer dat de klok die tijd aangeeft."
+        },
+        "until": {
+          "name": "Tot",
+          "description": "Houd de wijziging tot het volgende tijdsblok of tot het schema wordt hersteld."
+        }
+      }
     }
   },
   "selector": {
@@ -148,6 +186,12 @@
       "options": {
         "home": "Thuis",
         "away": "Afwezig"
+      }
+    },
+    "until": {
+      "options": {
+        "next_block": "Tot het volgende tijdsblok",
+        "restored": "Tot ik het schema herstel"
       }
     }
   }

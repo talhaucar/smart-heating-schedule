@@ -75,6 +75,18 @@
     },
     "invalid_schedule": {
       "message": "Invalid schedule: {error}"
+    },
+    "schedule_off": {
+      "message": "The smart schedule of {entity_id} is turned off."
+    },
+    "end_in_past": {
+      "message": "The end time must be in the future."
+    },
+    "thermostat_unavailable": {
+      "message": "{entity_id} is unavailable."
+    },
+    "no_temperature": {
+      "message": "Give a temperature, or set heating off."
     }
   },
   "issues": {
@@ -141,6 +153,32 @@
           "description": "The week schedule used when nobody is home."
         }
       }
+    },
+    "set_manual_temperature": {
+      "name": "Set manual temperature",
+      "description": "Sets a thermostat to a temperature as a manual change, like changing it by hand, with how long it lasts: for a time, until a time, until the next time block or until the schedule is restored. Without a time the room's Manual changes setting applies.",
+      "fields": {
+        "temperature": {
+          "name": "Temperature",
+          "description": "The temperature to set."
+        },
+        "heating_off": {
+          "name": "Heating off",
+          "description": "Turns the heating off instead of setting a temperature."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long the change lasts, also across time blocks."
+        },
+        "end_time": {
+          "name": "End time",
+          "description": "When the schedule takes over again. A time of day means the next time the clock shows it."
+        },
+        "until": {
+          "name": "Until",
+          "description": "Keep the change until the next time block or until the schedule is restored."
+        }
+      }
     }
   },
   "selector": {
@@ -148,6 +186,12 @@
       "options": {
         "home": "Home",
         "away": "Away"
+      }
+    },
+    "until": {
+      "options": {
+        "next_block": "Until the next time block",
+        "restored": "Until I restore the schedule"
       }
     }
   }

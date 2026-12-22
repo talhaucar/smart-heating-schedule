@@ -75,6 +75,18 @@
     },
     "invalid_schedule": {
       "message": "Programme invalide : {error}"
+    },
+    "schedule_off": {
+      "message": "Le programme intelligent de {entity_id} est désactivé."
+    },
+    "end_in_past": {
+      "message": "L'heure de fin doit être dans le futur."
+    },
+    "thermostat_unavailable": {
+      "message": "{entity_id} n'est pas disponible."
+    },
+    "no_temperature": {
+      "message": "Indiquez une température ou éteignez le chauffage."
     }
   },
   "issues": {
@@ -141,6 +153,32 @@
           "description": "Le programme hebdomadaire utilisé quand personne n'est à la maison."
         }
       }
+    },
+    "set_manual_temperature": {
+      "name": "Définir une température manuelle",
+      "description": "Règle un thermostat sur une température comme une modification manuelle, comme à la main, avec sa durée : pendant un temps, jusqu'à une heure, jusqu'au prochain créneau ou jusqu'à la restauration du programme. Sans durée, le réglage Modifications manuelles de la pièce s'applique.",
+      "fields": {
+        "temperature": {
+          "name": "Température",
+          "description": "La température à régler."
+        },
+        "heating_off": {
+          "name": "Chauffage éteint",
+          "description": "Éteint le chauffage au lieu de régler une température."
+        },
+        "duration": {
+          "name": "Durée",
+          "description": "Durée de la modification, même au-delà des créneaux."
+        },
+        "end_time": {
+          "name": "Heure de fin",
+          "description": "Quand le programme reprend. Une heure signifie la prochaine fois que l'horloge l'affiche."
+        },
+        "until": {
+          "name": "Jusqu'à",
+          "description": "Garder la modification jusqu'au prochain créneau ou jusqu'à la restauration du programme."
+        }
+      }
     }
   },
   "selector": {
@@ -148,6 +186,12 @@
       "options": {
         "home": "Maison",
         "away": "Absent"
+      }
+    },
+    "until": {
+      "options": {
+        "next_block": "Jusqu'au prochain créneau",
+        "restored": "Jusqu'à ce que je restaure le programme"
       }
     }
   }

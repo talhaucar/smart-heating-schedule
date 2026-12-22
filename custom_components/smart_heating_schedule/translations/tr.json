@@ -75,6 +75,18 @@
     },
     "invalid_schedule": {
       "message": "Geçersiz program: {error}"
+    },
+    "schedule_off": {
+      "message": "{entity_id} için akıllı program kapalı."
+    },
+    "end_in_past": {
+      "message": "Bitiş saati gelecekte olmalıdır."
+    },
+    "thermostat_unavailable": {
+      "message": "{entity_id} kullanılamıyor."
+    },
+    "no_temperature": {
+      "message": "Bir sıcaklık girin veya ısıtmayı kapatın."
     }
   },
   "issues": {
@@ -141,6 +153,32 @@
           "description": "Evde kimse yokken kullanılan haftalık program."
         }
       }
+    },
+    "set_manual_temperature": {
+      "name": "Manuel sıcaklık ayarla",
+      "description": "Bir termostatı elle yapılmış gibi manuel değişiklik olarak bir sıcaklığa ayarlar ve ne kadar süreceğini belirler: bir süre, bir saate kadar, sonraki zaman bloğuna kadar veya program geri yüklenene kadar. Süre verilmezse odanın Manuel değişiklikler ayarı geçerlidir.",
+      "fields": {
+        "temperature": {
+          "name": "Sıcaklık",
+          "description": "Ayarlanacak sıcaklık."
+        },
+        "heating_off": {
+          "name": "Isıtma kapalı",
+          "description": "Sıcaklık ayarlamak yerine ısıtmayı kapatır."
+        },
+        "duration": {
+          "name": "Süre",
+          "description": "Değişikliğin ne kadar süreceği, bloklar arasında da."
+        },
+        "end_time": {
+          "name": "Bitiş saati",
+          "description": "Programın yeniden devreye gireceği zaman. Bir saat, saatin onu gösterdiği bir sonraki anı ifade eder."
+        },
+        "until": {
+          "name": "Şuna kadar",
+          "description": "Değişikliği sonraki zaman bloğuna veya program geri yüklenene kadar koru."
+        }
+      }
     }
   },
   "selector": {
@@ -148,6 +186,12 @@
       "options": {
         "home": "Evde",
         "away": "Dışarıda"
+      }
+    },
+    "until": {
+      "options": {
+        "next_block": "Sonraki zaman bloğuna kadar",
+        "restored": "Programı geri yükleyene kadar"
       }
     }
   }

@@ -61,6 +61,9 @@ _LOGGER = logging.getLogger(__name__)
 
 RETRY_DELAY = 300
 
+# Marks a manual change that did not come from set_manual_temperature.
+_NO_TEMPERATURE = object()
+
 
 class Reason(StrEnum):
     """Why a room is being evaluated."""
@@ -461,6 +464,24 @@ class ScheduleEngine:
                 return True
             return False
 
+        manual = self.store.manual[entity_id]
+        if manual.get("temperature", _NO_TEMPERATURE) is not _NO_TEMPERATURE:
+            # Started by set_manual_temperature: the thermostat reporting that
+            # temperature is not a change by hand.
+            if follows_temperature(
+                state, manual["temperature"], self.store.unit, self.reset_preset
+            ):
+                return False
+            if old_state is None or _setpoint(old_state) == _setpoint(state):
+                return False
+            # Changed by hand while it lasted: from now on it is an ordinary
+            # manual change, handled as the room's setting says.
+            if follows and last["key"] == target["key"]:
+                self._end_manual(entity_id)
+            else:
+                self._start_manual(entity_id)
+            return True
+
         current = last["key"] == target["key"]
         # Set back to the block by hand. When blocks were skipped while the
         # manual change held, only setting the thermostat to the current
@@ -473,7 +494,7 @@ class ScheduleEngine:
                 self._remember(entity_id, target)
             return True
         if (
-            room.manual_change == MANUAL_TIMER
+            self._manual_mode(entity_id) == MANUAL_TIMER
             and old_state is not None
             and _setpoint(old_state) != _setpoint(state)
         ):
@@ -492,12 +513,22 @@ class ScheduleEngine:
 
     def _is_held(self, entity_id: str) -> bool:
         """Return whether a manual change keeps the schedule from applying blocks."""
-        room = self.store.rooms.get(entity_id)
-        return (
-            room is not None
-            and entity_id in self.store.manual
-            and room.manual_change in (MANUAL_TIMER, MANUAL_HOLD)
+        return entity_id in self.store.manual and self._manual_mode(entity_id) in (
+            MANUAL_TIMER,
+            MANUAL_HOLD,
         )
+
+    def _manual_mode(self, entity_id: str) -> str | None:
+        """Return how long a manual change lasts: its own mode, or the room's setting.
+
+        A change made with set_manual_temperature carries its own mode; a
+        change on the thermostat follows the room's Manual changes setting.
+        """
+        manual = self.store.manual.get(entity_id)
+        room = self.store.rooms.get(entity_id)
+        if manual is None or room is None:
+            return None
+        return manual.get("mode") or room.manual_change
 
     def _start_manual(self, entity_id: str) -> None:
         _LOGGER.debug("%s was changed by hand", entity_id)
@@ -520,8 +551,14 @@ class ScheduleEngine:
             return
         manual["until"] = None
         since = dt_util.parse_datetime(manual["since"])
-        if room.manual_change == MANUAL_TIMER and since is not None:
-            until = since + timedelta(minutes=room.manual_duration)
+        until: datetime | None = None
+        if self._manual_mode(entity_id) == MANUAL_TIMER:
+            if manual.get("end"):
+                # An end time given to set_manual_temperature.
+                until = dt_util.parse_datetime(manual["end"])
+            elif since is not None:
+                until = since + timedelta(minutes=room.manual_duration)
+        if until is not None:
             manual["until"] = until.isoformat()
             self._manual_timers[entity_id] = async_track_point_in_time(
                 self.hass, self._manual_end_job(entity_id), until
@@ -658,6 +695,68 @@ class ScheduleEngine:
         self._require_room(entity_id)
         await self.async_evaluate(entity_id, Reason.FORCE)
 
+    async def async_set_manual(
+        self,
+        entity_id: str,
+        temperature: float | None,
+        mode: str | None = None,
+        end: datetime | None = None,
+    ) -> None:
+        """Set a thermostat to a temperature as a manual change, from an action.
+
+        ``mode`` is how long it lasts: ``next_block``, ``timer`` (until
+        ``end``) or ``hold`` (until the schedule is restored). Without one the
+        room's Manual changes setting applies, as for a change by hand.
+        ``None`` as temperature turns the heating off.
+        """
+        room = self._require_room(entity_id)
+        if not room.enabled:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="schedule_off",
+                translation_placeholders={"entity_id": entity_id},
+            )
+        if mode == MANUAL_TIMER and (end is None or end <= dt_util.utcnow()):
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="end_in_past")
+        lock = self._locks.setdefault(entity_id, asyncio.Lock())
+        async with lock:
+            state = self.hass.states.get(entity_id)
+            if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN,
+                    translation_key="thermostat_unavailable",
+                    translation_placeholders={"entity_id": entity_id},
+                )
+            previous = self.store.manual.get(entity_id)
+            # Registered before the command, so the thermostat reporting the
+            # new setpoint is recognised as this change and not one by hand.
+            self.store.manual[entity_id] = {
+                "since": dt_util.utcnow().isoformat(),
+                "until": None,
+                "mode": mode or room.manual_change,
+                "temperature": temperature,
+                "end": end.isoformat() if mode == MANUAL_TIMER and end else None,
+            }
+            self._schedule_manual_end(entity_id)
+            try:
+                if await async_apply_temperature(
+                    self.hass,
+                    state,
+                    temperature,
+                    self.store.unit,
+                    Context(),
+                    reset_preset=self.reset_preset,
+                ):
+                    self._sent_at[entity_id] = dt_util.utcnow()
+            except (HomeAssistantError, vol.Invalid, ValueError):
+                self._end_manual(entity_id)
+                if previous is not None:
+                    self.store.manual[entity_id] = previous
+                    self._schedule_manual_end(entity_id)
+                raise
+            self.errors.pop(entity_id, None)
+            self._notify()
+
     def _set_room(self, room: RoomSchedule) -> None:
         self.store.rooms[room.entity_id] = room
         self.store.async_schedule_save()
@@ -722,7 +821,9 @@ class ScheduleEngine:
         overridden_until = None
         if manual and room:
             # When the schedule takes over again; None while it holds until restored.
-            overridden_until = end if room.manual_change == MANUAL_NEXT_BLOCK else manual["until"]
+            overridden_until = (
+                end if self._manual_mode(entity_id) == MANUAL_NEXT_BLOCK else manual["until"]
+            )
         return {
             "profile": self._profile_of(room) if room else self.profile,
             "temperature": segment.temperature if segment else None,

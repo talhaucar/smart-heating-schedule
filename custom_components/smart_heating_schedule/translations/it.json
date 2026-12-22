@@ -75,6 +75,18 @@
     },
     "invalid_schedule": {
       "message": "Programmazione non valida: {error}"
+    },
+    "schedule_off": {
+      "message": "Il programma intelligente di {entity_id} è disattivato."
+    },
+    "end_in_past": {
+      "message": "L'ora di fine deve essere nel futuro."
+    },
+    "thermostat_unavailable": {
+      "message": "{entity_id} non è disponibile."
+    },
+    "no_temperature": {
+      "message": "Indica una temperatura o spegni il riscaldamento."
     }
   },
   "issues": {
@@ -141,6 +153,32 @@
           "description": "La programmazione settimanale usata quando non c'è nessuno in casa."
         }
       }
+    },
+    "set_manual_temperature": {
+      "name": "Imposta temperatura manuale",
+      "description": "Imposta un termostato a una temperatura come modifica manuale, come a mano, con la sua durata: per un tempo, fino a un orario, fino alla prossima fascia o fino al ripristino del programma. Senza tempo vale l'impostazione Modifiche manuali della stanza.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatura",
+          "description": "La temperatura da impostare."
+        },
+        "heating_off": {
+          "name": "Riscaldamento spento",
+          "description": "Spegne il riscaldamento invece di impostare una temperatura."
+        },
+        "duration": {
+          "name": "Durata",
+          "description": "Quanto dura la modifica, anche oltre le fasce."
+        },
+        "end_time": {
+          "name": "Ora di fine",
+          "description": "Quando il programma riprende. Un orario indica la prossima volta che l'orologio lo segna."
+        },
+        "until": {
+          "name": "Fino a",
+          "description": "Mantieni la modifica fino alla prossima fascia o fino al ripristino del programma."
+        }
+      }
     }
   },
   "selector": {
@@ -148,6 +186,12 @@
       "options": {
         "home": "A casa",
         "away": "Fuori casa"
+      }
+    },
+    "until": {
+      "options": {
+        "next_block": "Fino alla prossima fascia",
+        "restored": "Finché non ripristino il programma"
       }
     }
   }

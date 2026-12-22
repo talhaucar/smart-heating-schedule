@@ -27,3 +27,32 @@ set_schedule:
     away:
       selector:
         object:
+
+set_manual_temperature:
+  target:
+    entity:
+      domain: climate
+  fields:
+    temperature:
+      selector:
+        number:
+          min: 5
+          max: 30
+          step: 0.5
+          mode: box
+    heating_off:
+      selector:
+        boolean:
+    duration:
+      selector:
+        duration:
+    end_time:
+      selector:
+        time:
+    until:
+      selector:
+        select:
+          translation_key: until
+          options:
+            - next_block
+            - restored

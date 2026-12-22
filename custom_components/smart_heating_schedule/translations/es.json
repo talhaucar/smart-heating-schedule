@@ -75,6 +75,18 @@
     },
     "invalid_schedule": {
       "message": "Horario no válido: {error}"
+    },
+    "schedule_off": {
+      "message": "El horario inteligente de {entity_id} está desactivado."
+    },
+    "end_in_past": {
+      "message": "La hora de fin debe estar en el futuro."
+    },
+    "thermostat_unavailable": {
+      "message": "{entity_id} no está disponible."
+    },
+    "no_temperature": {
+      "message": "Indica una temperatura o apaga la calefacción."
     }
   },
   "issues": {
@@ -141,6 +153,32 @@
           "description": "El horario semanal que se usa cuando no hay nadie en casa."
         }
       }
+    },
+    "set_manual_temperature": {
+      "name": "Fijar temperatura manual",
+      "description": "Ajusta un termostato a una temperatura como cambio manual, como a mano, con su duración: durante un tiempo, hasta una hora, hasta el siguiente bloque o hasta restaurar el horario. Sin tiempo se aplica el ajuste Cambios manuales de la habitación.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatura",
+          "description": "La temperatura a fijar."
+        },
+        "heating_off": {
+          "name": "Calefacción apagada",
+          "description": "Apaga la calefacción en lugar de fijar una temperatura."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Cuánto dura el cambio, también entre bloques."
+        },
+        "end_time": {
+          "name": "Hora de fin",
+          "description": "Cuándo vuelve el horario. Una hora significa la próxima vez que el reloj la marque."
+        },
+        "until": {
+          "name": "Hasta",
+          "description": "Mantener el cambio hasta el siguiente bloque o hasta restaurar el horario."
+        }
+      }
     }
   },
   "selector": {
@@ -148,6 +186,12 @@
       "options": {
         "home": "En casa",
         "away": "Fuera"
+      }
+    },
+    "until": {
+      "options": {
+        "next_block": "Hasta el siguiente bloque",
+        "restored": "Hasta que restaure el horario"
       }
     }
   }

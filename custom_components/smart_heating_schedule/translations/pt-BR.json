@@ -75,6 +75,18 @@
     },
     "invalid_schedule": {
       "message": "Programação inválida: {error}"
+    },
+    "schedule_off": {
+      "message": "A programação inteligente de {entity_id} está desligada."
+    },
+    "end_in_past": {
+      "message": "O horário de término deve estar no futuro."
+    },
+    "thermostat_unavailable": {
+      "message": "{entity_id} não está disponível."
+    },
+    "no_temperature": {
+      "message": "Informe uma temperatura ou desligue o aquecimento."
     }
   },
   "issues": {
@@ -141,6 +153,32 @@
           "description": "A programação semanal usada quando não há ninguém em casa."
         }
       }
+    },
+    "set_manual_temperature": {
+      "name": "Definir temperatura manual",
+      "description": "Define um termostato para uma temperatura como alteração manual, como à mão, com sua duração: por um tempo, até um horário, até o próximo bloco ou até restaurar a programação. Sem tempo vale a configuração Alterações manuais do cômodo.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatura",
+          "description": "A temperatura a definir."
+        },
+        "heating_off": {
+          "name": "Aquecimento desligado",
+          "description": "Desliga o aquecimento em vez de definir uma temperatura."
+        },
+        "duration": {
+          "name": "Duração",
+          "description": "Quanto tempo dura a alteração, também entre blocos."
+        },
+        "end_time": {
+          "name": "Horário de término",
+          "description": "Quando a programação volta. Um horário significa a próxima vez que o relógio o mostrar."
+        },
+        "until": {
+          "name": "Até",
+          "description": "Manter a alteração até o próximo bloco ou até restaurar a programação."
+        }
+      }
     }
   },
   "selector": {
@@ -148,6 +186,12 @@
       "options": {
         "home": "Em casa",
         "away": "Fora"
+      }
+    },
+    "until": {
+      "options": {
+        "next_block": "Até o próximo bloco",
+        "restored": "Até eu restaurar a programação"
       }
     }
   }
